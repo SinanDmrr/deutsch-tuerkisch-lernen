@@ -144,7 +144,12 @@ window.KOPRU = {
           ['de-c1-04', 'Subjektive Modalverben', 'Tahmin bildiren modal fiiller'],
           ['de-c1-05', 'Konjunktiv I & II vertieft', 'Dilek kipleri – ileri'],
           ['de-c1-06', 'Textkohärenz & Konnektoren', 'Metin bütünlüğü'],
-          ['de-c1-07', 'Redewendungen & Idiomatik', 'Deyimler']
+          ['de-c1-07', 'Redewendungen & Idiomatik', 'Deyimler'],
+          ['de-c1-08', 'Argumentationsstruktur: These, Beleg, Gegenargument, Fazit', 'Savunma yapısı: tez, kanıt, karşı argüman, sonuç'],
+          ['de-c1-09', 'Nominalisierung vertieft: Verben, Adjektive, Präpositionen', 'İsimleştirme (ileri): fiiller, sıfatlar, edatlar'],
+          ['de-c1-10', 'Nuancen & Abtönung: Modalpartikeln, Synonyme, Konnotation', 'İnce anlam farkları: modal parçacıklar, eş anlamlılar, çağrışım'],
+          ['de-c1-11', 'Zitieren & Quellen: indirekte Rede, laut, zufolge, Belege', 'Alıntı ve kaynak: dolaylı anlatım, laut, zufolge, kanıt'],
+          ['de-c1-12', 'Passiv & Passiversatz im Fachtext', 'Uzmanlık metinlerinde edilgen ve edilgen karşılıkları']
         ],
         C2: [
           ['de-c2-01', 'Stil & Register meistern', 'Üslup incelikleri ve dil düzeyleri'],
@@ -246,7 +251,13 @@ window.KOPRU = {
           ['tr-c1-03', 'Arabisch-persische Lehnwörter', 'Alıntı kelimeler ve türetme'],
           ['tr-c1-04', 'Stil & Register', 'Üslup'],
           ['tr-c1-05', 'Redewendungen & Sprichwörter', 'Deyimler ve atasözleri'],
-          ['tr-c1-06', 'Komplexe Satzgefüge', 'Karmaşık cümleler']
+          ['tr-c1-06', 'Komplexe Satzgefüge', 'Karmaşık cümleler'],
+          ['tr-c1-07', 'Satzverkürzung mit Partizipien', 'Ortaç ve ulaçlarla cümle kısaltma'],
+          ['tr-c1-08', 'Nachrichtensprache & Amtsschreiben', 'Haber dili ve resmî yazışma'],
+          ['tr-c1-09', 'Ausdrucksfehler im Satz', 'Anlatım bozuklukları'],
+          ['tr-c1-10', 'Zeichensetzung & Rechtschreibung', 'Noktalama ve yazım kuralları'],
+          ['tr-c1-11', 'Kollokationen', 'Eşdizimlilik'],
+          ['tr-c1-12', 'Übertragene Bedeutung', 'Mecaz ve anlam olayları']
         ],
         C2: [
           ['tr-c2-01', 'Bedeutungsnuancen der Suffixe', 'Eklerin anlam incelikleri'],
