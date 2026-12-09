@@ -1335,7 +1335,7 @@ test('loader: usedLevels/neededLevels (Fixtures v3, v4-writes)', () => {
   eq(LD.neededLevels(fresh, 'de', { page: 'topic', a: 'tr-a2-03' }, MFX), ['de-a1'], 'Route des anderen Kurses lädt nichts');
   eq(LD.neededLevels(fresh, 'de', { page: 'placement' }, MFX), ['de-a1', 'de-a2'], 'Einstufung: A1+A2');
   eq(LD.neededLevels(fresh, 'de', { page: 'words', lv: 'A2' }, MFX), ['de-a2'], 'Wortschatz-Filter A2');
-  eq(LD.neededLevels(fresh, 'de', { page: 'lessons', a: 'C2' }, MFX), ['de-a1'], 'Niveau ohne Inhalt wird übersprungen');
+  eq(LD.neededLevels(fresh, 'de', { page: 'lessons', a: 'C3' }, MFX), ['de-a1'], 'Niveau ohne Inhalt wird übersprungen');
   eq(LD.neededLevels(fresh, 'de', { page: 'write', a: 'de-a2-s03' }, MFX), ['de-a2'], 'Schreibaufgabe');
   eq(LD.neededLevels(p3, 'de', { page: 'dashboard' }, MFX), ['de-a1', 'de-a2'], 'v3-Nutzer: A1+A2');
   const before = JSON.stringify(p3); LD.neededLevels(p3, 'de', {}, MFX); LD.usedLevels(p3, 'de');

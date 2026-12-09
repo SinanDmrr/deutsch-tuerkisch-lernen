@@ -158,7 +158,12 @@ window.KOPRU = {
           ['de-c2-04', 'Literarische Texte & Stilmittel', 'Edebî metinler ve söz sanatları'],
           ['de-c2-05', 'Ironie, Andeutungen & Zwischentöne', 'İroni, ima ve satır arası anlam'],
           ['de-c2-06', 'Redewendungen & Sprichwörter vertieft', 'Deyimler ve atasözleri (ileri)'],
-          ['de-c2-07', 'Regionale Varietäten: Österreich, Schweiz, Dialekte', 'Bölgesel farklılıklar ve lehçeler']
+          ['de-c2-07', 'Regionale Varietäten: Österreich, Schweiz, Dialekte', 'Bölgesel farklılıklar ve lehçeler'],
+          ['de-c2-08', 'Rhetorik: Redeaufbau, Redefiguren & Überzeugen', 'Retorik: konuşma kuruluşu, söz sanatları ve ikna'],
+          ['de-c2-09', 'Textsorten & Leitmotive: Essay, Feuilleton, Glosse, Kommentar', 'Metin türleri ve ana motifler: deneme, kültür-sanat yazısı, köşe yazısı, yorum'],
+          ['de-c2-10', 'Euphemismus & Sprachkritik', 'Örtmece ve dil eleştirisi'],
+          ['de-c2-11', 'Sprachwandel & Anglizismen', 'Dil değişimi ve İngilizce ödünçlemeler'],
+          ['de-c2-12', 'Übersetzen & Sprachmittlung auf höchstem Niveau', 'Çeviri ve dil aracılığı: en üst düzey']
         ]
       }
     },
@@ -266,7 +271,12 @@ window.KOPRU = {
           ['tr-c2-04', 'Literarische Texte & Stilmittel', 'Edebî metinler ve söz sanatları'],
           ['tr-c2-05', 'Ironie, Höflichkeit & Andeutungen', 'İroni, nezaket ve ima'],
           ['tr-c2-06', 'Redewendungen & Sprichwörter vertieft', 'Deyimler ve atasözleri (ileri)'],
-          ['tr-c2-07', 'Regionale Varianten (ağızlar)', 'Yöresel ağızlar']
+          ['tr-c2-07', 'Regionale Varianten (ağızlar)', 'Yöresel ağızlar'],
+          ['tr-c2-08', 'Rhetorik & Redekunst', 'Retorik ve hitabet'],
+          ['tr-c2-09', 'Textsorten & Gattungen', 'Metin türleri'],
+          ['tr-c2-10', 'Sprachreform & Öz Türkçe', 'Dil devrimi ve Öz Türkçe'],
+          ['tr-c2-11', 'Fremdwörter im Türkischen', 'Yabancı sözcükler'],
+          ['tr-c2-12', 'Übersetzen', 'Çeviri']
         ]
       }
     }
