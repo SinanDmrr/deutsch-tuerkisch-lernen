@@ -78,7 +78,7 @@
     if (t.gloss != null && (typeof t.gloss !== 'object' || Array.isArray(t.gloss))) errors.push('gloss muss ein Objekt { Wort: Erklärung } sein');
     var n = wordCount(t), lo = L ? MIN_WORDS_L : MIN_WORDS, hi = L ? MAX_WORDS_L : MAX_WORDS;
     if (m[2] === 'b1') hi = L ? 200 : 300; // B1: längere Texte (Lesen bis 300, Hören bis 200 Wörter)
-    if (m[2] === 'c1') { lo = L ? 150 : 230; hi = L ? 260 : 370; }
+    if (m[2] === 'c1' || m[2] === 'c2') { lo = L ? 150 : 230; hi = L ? 260 : 370; }
     else if (m[2] === 'b2') { lo = L ? 120 : 200; hi = L ? 200 : 320; } // B2: Lesen 200–320, Hören 120–200 Wörter
     if (n && (n < lo || n > hi)) warnings.push('Länge ' + n + ' Wörter (Richtwert ' + lo + '–' + hi + ')');
     var low = fullText(t).toLowerCase();

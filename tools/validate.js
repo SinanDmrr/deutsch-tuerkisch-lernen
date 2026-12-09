@@ -265,20 +265,20 @@ const stringsOf = o => typeof o === 'string' ? [o] : (o && typeof o === 'object'
 Object.keys(K.courses).forEach(cid => {
   const tr = cid === 'tr';
   // Zusammenhang je Niveau (A1, A2): Wort kommt in keinem Text/Dialog/Übung des Niveaus vor
-  ['a1', 'a2', 'b1', 'b2', 'c1'].forEach(lv => {
+  ['a1', 'a2', 'b1', 'b2', 'c1', 'c2'].forEach(lv => {
     const words = (K.vocab || {})[cid + '-' + lv] || [];
     if (!words.length) { console.log(`Info: Zusammenhangsprüfung ${lv.toUpperCase()} (${cid}) inaktiv – noch keine Wörter`); return; }
     let corpus = '';
     [K.texts, K.dialogs, K.content].forEach(src => Object.entries(src || {}).forEach(([id, t]) => { if (id.startsWith(cid + '-' + lv + '-')) corpus += ' ' + stringsOf(t).join(' '); }));
     corpus = ' ' + normW(corpus).join(' ');
     // Feld f (B2, Konzept §4.2.3): gefundene Formen – jede muss im Korpus stehen; Beispielsatz ex zählt nicht
-    if (lv === 'b2' || lv === 'c1') words.forEach(v => (Array.isArray(v.f) ? v.f : []).forEach(x => { if (!corpus.includes(' ' + normW(x).join(' ') + ' ') && !corpus.includes(' ' + normW(x).join(' '))) err(`Form „${x}“ (Feld f) steht in keinem B2-Text/-Dialog/-Übung`, v.id); }));
+    if (lv === 'b2' || lv === 'c1' || lv === 'c2') words.forEach(v => (Array.isArray(v.f) ? v.f : []).forEach(x => { if (!corpus.includes(' ' + normW(x).join(' ') + ' ') && !corpus.includes(' ' + normW(x).join(' '))) err(`Form „${x}“ (Feld f) steht in keinem B2-Text/-Dialog/-Übung`, v.id); }));
     const lonely = words.filter(v => {
-      if ((lv === 'b2' || lv === 'c1') && Array.isArray(v.f) && v.f.length) return false;
+      if ((lv === 'b2' || lv === 'c1' || lv === 'c2') && Array.isArray(v.f) && v.f.length) return false;
       const toks = normW(String(v.t).replace(/^(der|die|das|sich)\s+/i, '')).filter(w => w.length >= 3 || normW(v.t).length === 1);
       return !toks.some(w => corpus.includes(w.length >= 4 ? ' ' + stemOf(w, tr) : ' ' + w + ' '));
     });
-    if (lonely.length && (lv === 'b2' || lv === 'c1')) err(`${lonely.length} von ${words.length} B2-Wörtern (${cid}) ohne Kontext (B2-Wort ohne Kontext = FEHLER), z. B.: ` + lonely.slice(0, 15).map(v => v.id + ' ' + v.t).join(', '));
+    if (lonely.length && (lv === 'b2' || lv === 'c1' || lv === 'c2')) err(`${lonely.length} von ${words.length} B2-Wörtern (${cid}) ohne Kontext (B2-Wort ohne Kontext = FEHLER), z. B.: ` + lonely.slice(0, 15).map(v => v.id + ' ' + v.t).join(', '));
     else if (lonely.length) warn(`${lonely.length} von ${words.length} ${lv.toUpperCase()}-Wörtern (${cid}) kommen in keinem ${lv.toUpperCase()}-Text/-Dialog/-Übung vor, z. B.: ` + lonely.slice(0, 15).map(v => v.t).join(', '));
   });
   // Abdeckung je Text: A1- + A2-Wortschatz + gloss. Nicht gezählt: Zahlen, Eigennamen (TR: Wörter mit Apostroph-Suffix, großgeschrieben mitten im Satz;
