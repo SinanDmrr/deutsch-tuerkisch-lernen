@@ -9,7 +9,7 @@
   var LEGACY_KEYS = ['kopru.v1'];    // frühere Schlüssel, werden einmalig übernommen
   var DT = window.DT;
   var SCHEMA = DT.storage.SCHEMA;    // Version des Speicherformats (Migrationen nur in js/core/storage.js)
-  var APP_VERSION = '2026-12-10.6';  // bei jedem Release erhöhen (auch in index.html ?v=…)
+  var APP_VERSION = '2026-12-10.7';  // bei jedem Release erhöhen (auch in index.html ?v=…)
   var LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
   var app = document.getElementById('app');
 
@@ -140,7 +140,8 @@
     del: ['Löschen', 'Sil'],
     active: ['aktiv', 'aktif'],
     data: ['Daten & Sicherung', 'Veriler ve yedek'],
-    storageNote: ['Dein Fortschritt wird nur lokal in diesem Browser gespeichert. Mit Export/Import kannst du ihn auf ein anderes Gerät mitnehmen.', 'İlerlemen sadece bu tarayıcıda saklanır. Dışa/içe aktar ile başka bir cihaza taşıyabilirsin.'],
+    storageNote: ['Dein Fortschritt wird nur lokal in diesem Browser gespeichert. Export/Import ist eine Sicherung als Datei. Aufs Handy oder den PC bringst du ihn am einfachsten ganz oben (Link oder QR-Code).', 'İlerlemen sadece bu tarayıcıda saklanır. Dışa/içe aktarma, dosya olarak yedeklemedir. Telefona ya da bilgisayara taşımanın en kolay yolu en üstte (bağlantı ya da QR kod).'],
+    gotoTransfer: ['📱⇄💻 Zum Übertragen (Link / QR-Code)', '📱⇄💻 Aktarmaya git (bağlantı / QR kod)'],
     exportBtn: ['⬇️ Exportieren', '⬇️ Dışa aktar'],
     importBtn: ['⬆️ Importieren', '⬆️ İçe aktar'],
     resetCourse: ['Fortschritt dieses Kurses löschen', 'Bu kursun ilerlemesini sil'],
@@ -2321,6 +2322,7 @@
         '<form class="inline-form" data-form="new-profile"><input class="input" name="name" maxlength="30" placeholder="' + esc(t('namePh')) + '" required><button class="btn" type="submit">+ ' + esc(t('newProfile')) + '</button></form></div>' +
       '<div class="card section"><h2>🔊 ' + esc(t('voiceTitle')) + '</h2>' + voiceSettingsHtml() + '</div>' +
       '<div class="card section"><h2>' + esc(t('data')) + '</h2><p class="muted small">' + esc(t('storageNote')) + '</p>' + storageUseHtml() + '<div class="btn-row">' +
+        '<button class="btn" data-act="goto-transfer">' + esc(t('gotoTransfer')) + '</button>' +
         '<button class="btn" data-act="export">' + esc(t('exportBtn')) + '</button>' +
         '<label class="btn" style="cursor:pointer">' + esc(t('importBtn')) + '<input type="file" accept="application/json,.json" data-act="import" hidden></label></div>' +
         '<h3>✍️ ' + esc(t('writeTitle')) + '</h3><div class="btn-row">' +
@@ -3099,6 +3101,7 @@
         break;
       }
       case 'export': doExport(); break;
+      case 'goto-transfer': { var tc = document.getElementById('transfer-card'); if (tc) { tc.scrollIntoView({ behavior: 'smooth', block: 'start' }); var tb = tc.querySelector('button'); if (tb) try { tb.focus({ preventScroll: true }); } catch (e) { /* egal */ } } break; }
       case 'transfer-make': makeTransfer(el.getAttribute('data-out')); break;
       case 'transfer-back': makeTransfer('transfer-out-back'); break;
       case 'transfer-done-close': transferDone = null; render(); break;

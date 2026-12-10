@@ -551,6 +551,7 @@ footer.foot { max-width: 1040px; margin: 0 auto; padding: 0 16px 40px; color: va
 .qr-box svg { width: 100%; height: 100%; display: block; }
 .qr-video { width: min(100%, 480px); margin: 12px auto; aspect-ratio: 4 / 3; background: #000; border-radius: 12px; overflow: hidden; }
 .qr-video video { width: 100%; height: 100%; object-fit: cover; display: block; }
+#transfer-card { scroll-margin-top: calc(var(--topbar-h, 56px) + 12px); }
 .next-step { font-weight: 600; padding: 10px 12px; border-radius: 10px; background: var(--primary-soft); border: 1px solid var(--primary); }
 .guide > summary { list-style: none; cursor: pointer; display: inline-block; }
 .guide > summary::-webkit-details-marker { display: none; }
