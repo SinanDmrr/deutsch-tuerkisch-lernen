@@ -9,7 +9,7 @@
   var LEGACY_KEYS = ['kopru.v1'];    // frühere Schlüssel, werden einmalig übernommen
   var DT = window.DT;
   var SCHEMA = DT.storage.SCHEMA;    // Version des Speicherformats (Migrationen nur in js/core/storage.js)
-  var APP_VERSION = '2026-12-10.12';  // bei jedem Release erhöhen (auch in index.html ?v=…)
+  var APP_VERSION = '2026-12-10.13';  // bei jedem Release erhöhen (auch in index.html ?v=…)
   var LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
   var app = document.getElementById('app');
 
@@ -2674,125 +2674,96 @@
   function viewLegal(lang) {
     var de = (lang || uiLang()) === 'de';
     function L(a, b) { return de ? a : b; }
+    function P(a, b) { return '<p>' + esc(L(a, b)) + '</p>'; }
+    function H(a, b) { return '<h3>' + esc(L(a, b)) + '</h3>'; }
     var lic = (AUDIO && AUDIO.licenses && Object.keys(AUDIO.licenses).length) ? AUDIO.licenses : VOICE_FALLBACK;
-    var live = lic !== VOICE_FALLBACK;
     var langName = { de_DE: L('Deutsch', 'Almanca'), tr_TR: L('Türkisch', 'Türkçe') };
     var voiceRows = Object.keys(lic).sort().map(function (k) {
       var v = lic[k], parts = k.split('-'), name = prettyVoice(k);
       var isSample = AUDIO && AUDIO.voices && !Object.keys(AUDIO.voices).some(function (l) { return Object.keys(AUDIO.voices[l]).some(function (g) { return AUDIO.voices[l][g] === k; }); });
-      return '<tr><td><b>' + esc(name) + '</b> <span class="muted small">(' + esc(parts[2] || '') + ')</span>' + (isSample ? '<div class="muted small">' + esc(L('nur Hörprobe', 'yalnızca ses örneği')) + '</div>' : '') + '</td>' +
+      return '<tr><td><b>' + esc(name) + '</b> <span class="muted small">(' + esc(parts[2] || '') + ')</span>' + (isSample ? '<div class="muted small">' + esc(L('Hörprobe', 'Ses örneği')) + '</div>' : '') + '</td>' +
         '<td data-l="' + esc(L('Sprache', 'Dil')) + '">' + esc(langName[parts[0]] || parts[0]) + '</td>' +
-        '<td data-l="' + esc(L('Aufnahmen von', 'Kayıtlar')) + '">' + (v.dataset ? ext(v.dataset, datasetOwner(v.dataset)) : '–') + '</td>' +
-        '<td data-l="' + esc(L('Lizenz', 'Lisans')) + '"><span class="badge ok">' + esc(v.license || '?') + '</span></td>' +
-        '<td data-l="' + esc(L('Nachweis', 'Kaynak')) + '">' + (v.card ? ext(v.card, 'MODEL_CARD') : '–') + (v.checked ? '<div class="muted small">' + esc(L('geprüft ', 'kontrol: ') + v.checked) + '</div>' : '') + '</td></tr>';
+        '<td data-l="' + esc(L('Datensatz', 'Veri seti')) + '">' + (v.dataset ? ext(v.dataset, datasetOwner(v.dataset)) : '–') + '</td>' +
+        '<td data-l="' + esc(L('Lizenz', 'Lisans')) + '">' + esc(v.license || '–') + '</td>' +
+        '<td data-l="' + esc(L('Nachweis', 'Kaynak')) + '">' + (v.card ? ext(v.card, L('Modellkarte', 'Model kartı')) : '–') + '</td></tr>';
     }).join('');
     var tools = [
-      ['Piper', 'https://github.com/OHF-Voice/piper1-gpl', L('Michael Hansen / Rhasspy, heute Open Home Foundation', 'Michael Hansen / Rhasspy, bugün Open Home Foundation'), L('GPL-3.0-or-later (früher MIT)', 'GPL-3.0-or-later (önceden MIT)'),
-        L('Erzeugt auf den GitHub-Servern die Aufnahmen (MP3). Die Software wird nicht mit dieser Seite ausgeliefert. Laut ', 'Ses kayıtlarını (MP3) GitHub sunucularında üretir. Yazılımın kendisi bu siteyle birlikte dağıtılmaz. ') +
-        ext('https://www.gnu.org/licenses/gpl-faq.html#GPLOutput', L('GNU-FAQ', 'GNU SSS')) + L(' fällt die Ausgabe eines GPL-Programms grundsätzlich nicht unter die GPL.', '’ye göre bir GPL programının ürettiği çıktı kural olarak GPL kapsamına girmez.')],
-      ['eSpeak NG', 'https://github.com/espeak-ng/espeak-ng', L('eSpeak-NG-Projekt', 'eSpeak NG projesi'), 'GPL-3.0', L('Aussprache-Regeln innerhalb von Piper – nur zum Erzeugen, nicht ausgeliefert.', 'Piper içindeki telaffuz kuralları – yalnızca üretim için, dağıtılmaz.')],
-      [L('Piper-Stimmmodelle', 'Piper ses modelleri'), 'https://huggingface.co/rhasspy/piper-voices', 'Michael Hansen / Rhasspy', L('MIT + Lizenz des jeweiligen Datensatzes (unten)', 'MIT + ilgili veri setinin lisansı (aşağıda)'),
-        L('Werden nur auf den GitHub-Servern geladen. Ausgeliefert werden nur die damit erzeugten Aufnahmen.', 'Yalnızca GitHub sunucularında yüklenir. Siteye sadece bunlarla üretilen kayıtlar konur.')],
-      ['FFmpeg', 'https://ffmpeg.org/legal.html', L('FFmpeg-Projekt', 'FFmpeg projesi'), 'LGPL-2.1+ / GPL', L('Wandelt auf den GitHub-Servern WAV in MP3 um – nicht ausgeliefert.', 'GitHub sunucularında WAV’ı MP3’e çevirir – dağıtılmaz.')],
-      ['jsQR', 'https://github.com/cozmo/jsQR', 'Cosmo Wolfe, Jefff Nelson u. a.', 'Apache-2.0', L('Liest QR-Codes aus dem Kamerabild („QR-Code scannen“), wenn der Browser das nicht selbst kann. Wird mit dieser Seite ausgeliefert (js/vendor, Lizenztext liegt bei; Kanji-Tabelle entfernt).', 'Tarayıcı kendisi yapamıyorsa kamera görüntüsündeki QR kodları okur (“QR kodu tara”). Bu siteyle birlikte dağıtılır (js/vendor, lisans metni ekli; Kanji tablosu çıkarıldı).')]
+      ['jsQR', 'https://github.com/cozmo/jsQR', 'Cosmo Wolfe u. a.', 'Apache-2.0',
+        L('Erkennung von QR-Codes im Kamerabild. Bestandteil dieser Website (js/vendor, Lizenztext beiliegend; gekürzt um die Kanji-Tabelle).', 'Kamera görüntüsünde QR kod tanıma. Bu web sitesinin parçasıdır (js/vendor, lisans metni ekli; Kanji tablosu çıkarılmıştır).')],
+      ['Piper', 'https://github.com/OHF-Voice/piper1-gpl', 'Open Home Foundation', 'GPL-3.0-or-later',
+        L('Erzeugung der Sprachaufnahmen. Nicht Bestandteil der ausgelieferten Website.', 'Ses kayıtlarının üretimi. Yayımlanan web sitesinin parçası değildir.')],
+      [L('Piper-Stimmmodelle', 'Piper ses modelleri'), 'https://huggingface.co/rhasspy/piper-voices', 'Rhasspy', L('MIT; zusätzlich Lizenz des Datensatzes', 'MIT; ayrıca veri setinin lisansı'),
+        L('Erzeugung der Sprachaufnahmen. Nicht Bestandteil der ausgelieferten Website.', 'Ses kayıtlarının üretimi. Yayımlanan web sitesinin parçası değildir.')],
+      ['eSpeak NG', 'https://github.com/espeak-ng/espeak-ng', 'eSpeak NG', 'GPL-3.0',
+        L('Ausspracheregeln bei der Erzeugung. Nicht Bestandteil der ausgelieferten Website.', 'Üretim sırasında telaffuz kuralları. Yayımlanan web sitesinin parçası değildir.')],
+      ['FFmpeg', 'https://ffmpeg.org/legal.html', 'FFmpeg', 'LGPL-2.1+ / GPL',
+        L('Umwandlung der Aufnahmen in MP3. Nicht Bestandteil der ausgelieferten Website.', 'Kayıtların MP3’e dönüştürülmesi. Yayımlanan web sitesinin parçası değildir.')]
     ].map(function (r) {
-      return '<tr><td><b>' + ext(r[1], r[0]) + '</b><div class="muted small">' + esc(r[2]) + '</div></td><td data-l="' + esc(L('Lizenz', 'Lisans')) + '"><span class="badge">' + esc(r[3]) + '</span></td><td data-l="' + esc(L('Nutzung', 'Kullanım')) + '">' + r[4] + '</td></tr>';
+      return '<tr><td><b>' + ext(r[1], r[0]) + '</b><div class="muted small">' + esc(r[2]) + '</div></td><td data-l="' + esc(L('Lizenz', 'Lisans')) + '">' + esc(r[3]) + '</td><td data-l="' + esc(L('Verwendung', 'Kullanım')) + '">' + esc(r[4]) + '</td></tr>';
     }).join('');
-    function li(a) { return '<li>' + a + '</li>'; }
-    return '<h1>⚖️ ' + esc(L('Rechtliches, Lizenzen & Datenschutz', 'Yasal bilgiler, lisanslar ve gizlilik')) + '</h1>' +
-      '<p class="muted">' + esc(L('Kurz und ehrlich: was von uns ist, was wir von anderen nutzen – und was mit deinen Daten passiert.', 'Kısaca ve açıkça: neyin bize ait olduğu, başkalarından neyi kullandığımız ve verilerine ne olduğu.')) + '</p>' +
+    var gh = ext('https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement', L('Datenschutzerklärung von GitHub', 'GitHub Gizlilik Bildirimi'));
 
-      '<div class="card lesson section"><h2>' + esc(L('Auf einen Blick', 'Bir bakışta')) + '</h2><ul>' +
-        li(esc(L('Keine Werbung, kein Tracking, keine Cookies, kein Konto.', 'Reklam yok, takip yok, çerez yok, hesap yok.'))) +
-        li(esc(L('Dein Fortschritt bleibt nur in deinem Browser auf deinem Gerät.', 'İlerlemen yalnızca kendi cihazındaki tarayıcıda kalır.'))) +
-        li(esc(L('Alle Lerninhalte sind selbst erstellt – nichts ist aus anderen Apps oder Büchern kopiert.', 'Tüm öğrenme içeriklerini kendimiz hazırladık – başka uygulamalardan ya da kitaplardan hiçbir şey kopyalanmadı.'))) +
-        li(esc(L('Alles Fremde ist Open Source bzw. frei lizenziert und unten mit Quelle und Lizenz genannt.', 'Başkasına ait her şey açık kaynak ya da serbest lisanslı; aşağıda kaynağı ve lisansıyla birlikte belirtildi.'))) +
-      '</ul></div>' +
+    return '<h1>' + esc(L('Rechtliche Hinweise', 'Yasal bilgiler')) + '</h1>' +
 
-      '<div class="card lesson section"><h2>© ' + esc(L('Urheberrecht', 'Telif hakkı')) + '</h2><p>' +
-        esc(L('Lehrplan, Erklärungen, Übungen, Wortlisten, Beispielsätze, Dialoge, Grafiken, das Maskottchen Lingo, Design und Code sind selbst erstellt: © 2026 Sinan Demir, alle Rechte vorbehalten. Der Code ist öffentlich einsehbar, damit die Seite über GitHub Pages laufen kann – das ist keine Erlaubnis, ihn oder die Inhalte zu übernehmen.',
-          'Müfredat, açıklamalar, alıştırmalar, kelime listeleri, örnek cümleler, diyaloglar, görseller, maskotumuz Lingo, tasarım ve kod bize aittir: © 2026 Sinan Demir, tüm hakları saklıdır. Site GitHub Pages üzerinde çalışabilsin diye kod herkese açık; bu, kodun ya da içeriklerin alınıp kullanılabileceği anlamına gelmez.')) +
-        ' ' + ext(REPO + '/blob/main/LICENSE', 'LICENSE') + '</p></div>' +
+      '<div class="card lesson section" id="privacy"><h2>' + esc(L('Datenschutzerklärung', 'Gizlilik bildirimi')) + '</h2>' +
+        H('1. Verantwortlicher und Kontakt', '1. Veri sorumlusu ve iletişim') +
+        '<p>' + esc(L('Verantwortlich im Sinne der Datenschutz-Grundverordnung (DSGVO) ist Sinan Demir. Diese Website ist ein privates, nicht kommerzielles Open-Source-Projekt ohne Werbung. Anfragen sind über die Issues des Projekts auf GitHub möglich. Bitte beachten Sie, dass Beiträge dort öffentlich sichtbar sind; geben Sie dort keine personenbezogenen Daten an.',
+          'Genel Veri Koruma Tüzüğü (GDPR) anlamında veri sorumlusu Sinan Demir’dir. Bu web sitesi kişisel, ticari olmayan ve reklamsız bir açık kaynak projesidir. Talepleriniz için GitHub’daki proje sayfasının “Issues” bölümünü kullanabilirsiniz. Oradaki yazıların herkese açık olduğunu lütfen unutmayın ve kişisel verilerinizi paylaşmayın.')) +
+          ' ' + ext(REPO + '/issues', 'GitHub Issues') + '</p>' +
 
-      '<div class="card lesson section"><h2>🙏 ' + esc(L('Danke an – verwendete Open-Source-Bestandteile', 'Teşekkürler – kullandığımız açık kaynak bileşenler')) + '</h2>' +
-        '<p>' + esc(L('Die natürlichen Stimmen verdanken wir diesen Projekten und den Menschen, die ihre Stimme frei zur Verfügung gestellt haben.', 'Doğal seslerimizi bu projelere ve seslerini herkesin kullanımına açan insanlara borçluyuz.')) + '</p>' +
-        '<div class="tbl-wrap"><table class="stack"><thead><tr><th>' + esc(L('Bestandteil', 'Bileşen')) + '</th><th>' + esc(L('Lizenz', 'Lisans')) + '</th><th>' + esc(L('Wie wir es nutzen', 'Nasıl kullanıyoruz')) + '</th></tr></thead><tbody>' + tools + '</tbody></table></div>' +
-        '<h3>' + esc(L('Genutzte Stimmen', 'Kullanılan sesler')) + '</h3>' +
-        '<div class="tbl-wrap"><table class="stack"><thead><tr><th>' + esc(L('Stimme', 'Ses')) + '</th><th>' + esc(L('Sprache', 'Dil')) + '</th><th>' + esc(L('Aufnahmen von', 'Kayıtlar')) + '</th><th>' + esc(L('Lizenz', 'Lisans')) + '</th><th>' + esc(L('Nachweis', 'Kaynak')) + '</th></tr></thead><tbody>' + voiceRows + '</tbody></table></div>' +
-        '<div class="callout tip">' + esc(L('Die Lizenzen werden bei jeder Erzeugung der Aufnahmen automatisch aus der offiziellen Modellkarte jeder Stimme gelesen. Stimmen ohne freie Lizenz (z. B. „nur nicht kommerziell“) werden automatisch nicht verwendet. CC0 verlangt keine Namensnennung – wir nennen die Projekte trotzdem, weil sie die Arbeit gemacht haben.',
-          'Lisanslar, kayıtlar her üretildiğinde her sesin resmî model kartından otomatik olarak okunur. Serbest lisansı olmayan sesler (ör. “yalnızca ticari olmayan kullanım”) otomatik olarak kullanılmaz. CC0 isim belirtmeyi zorunlu kılmaz – yine de emeği onların olduğu için projeleri anıyoruz.')) +
-          (live ? '' : ' ' + esc(L('(Automatische Prüfung läuft gerade – bis dahin Stand der Recherche.)', '(Otomatik kontrol şu an yapılıyor – o zamana kadar araştırma sonucu gösteriliyor.)'))) + '</div>' +
-        '<p class="small"><b>' + esc(L('Bewusst nicht genutzt:', 'Bilerek kullanmadıklarımız:')) + '</b> ' +
-          esc(L('die türkische Stimme „dfki“ (Datensatz nur für nicht kommerzielle Zwecke, CC BY-NC-SA 4.0) sowie drei deutsche Stimmen mit eigener Datensatz-Lizenz (M-AILABS), die wir nicht brauchen.',
-            'Türkçe “dfki” sesi (veri seti yalnızca ticari olmayan kullanım için, CC BY-NC-SA 4.0) ve kendi veri seti lisansı olan (M-AILABS), ihtiyaç duymadığımız üç Almanca ses.')) + '</p>' +
-        '<p class="small"><b>' + esc(L('Offener Punkt, ehrlich gesagt:', 'Açık bir nokta, dürüst olmak gerekirse:')) + '</b> ' +
-          esc(L('Laut Modellkarten wurden die Stimmen aus einer englischen Grundstimme weitertrainiert. Für deren Datensatz gilt eine Forschungslizenz; ob sie für weitertrainierte Stimmen gilt, ist in der Community umstritten. Für diese kostenlose, werbefreie Lernseite halten wir die Nutzung für vertretbar. Vor einer kommerziellen Nutzung prüfen wir das neu.',
-            'Model kartlarına göre sesler, İngilizce bir temel sesten yola çıkılarak eğitildi. O temel sesin veri seti bir araştırma lisansına tabi; bunun türetilmiş sesler için de geçerli olup olmadığı toplulukta tartışmalı. Ücretsiz ve reklamsız bu öğrenme sitesi için kullanımı makul görüyoruz. Ticari bir kullanımdan önce bunu yeniden inceleyeceğiz.')) +
-          ' ' + ext('https://github.com/rhasspy/piper/discussions/271', L('Diskussion', 'Tartışma')) + '</p>' +
+        H('2. Bereitstellung der Website (GitHub Pages)', '2. Web sitesinin sunulması (GitHub Pages)') +
+        P('Die Website wird über GitHub Pages bereitgestellt, einen Dienst der GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA. Beim Aufruf übermittelt Ihr Browser technisch notwendige Daten, insbesondere die IP-Adresse, Datum und Uhrzeit, die abgerufene Datei und die Browserkennung. GitHub protokolliert nach eigenen Angaben die IP-Adressen aller Besucher zu Sicherheitszwecken. Auf diese Protokolle haben wir keinen Zugriff; über ihre Speicherdauer entscheidet GitHub.',
+          'Web sitesi, GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, ABD tarafından sunulan GitHub Pages hizmeti üzerinden yayımlanır. Siteyi açtığınızda tarayıcınız teknik olarak gerekli verileri iletir; başta IP adresi olmak üzere tarih ve saat, açılan dosya ve tarayıcı bilgisi. GitHub, kendi açıklamasına göre tüm ziyaretçilerin IP adreslerini güvenlik amacıyla kaydeder. Bu kayıtlara erişimimiz yoktur; ne kadar süre saklanacaklarına GitHub karar verir.') +
+        '<p>' + esc(L('Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einer sicheren und zuverlässigen Bereitstellung der Website). Die Übermittlung in die USA erfolgt auf Grundlage des Angemessenheitsbeschlusses zum EU-US-Datenschutzrahmen (Art. 45 DSGVO), an dem GitHub teilnimmt.',
+          'Hukuki dayanak GDPR md. 6/1-f’dir (web sitesinin güvenli ve sorunsuz sunulmasındaki meşru menfaat). ABD’ye aktarım, GitHub’ın katıldığı AB-ABD Veri Gizliliği Çerçevesi’ne ilişkin yeterlilik kararına dayanır (GDPR md. 45).')) +
+          ' ' + gh + '</p>' +
+
+        H('3. Speicherung auf Ihrem Endgerät', '3. Cihazınızda saklanan veriler') +
+        P('Zur Bereitstellung der Funktionen speichert die Website Daten ausschließlich lokal im Browser (localStorage, Schlüssel mit dem Präfix „dt-“): Profilname, gewählter Kurs, Antworten und Lernfortschritt, Wiederholungsplan, Tagesziel, Einstellungen und selbst verfasste Texte sowie eine automatische Sicherungskopie. Für die Nutzung ohne Internetverbindung werden Programmdateien und Sprachaufnahmen im Cache des Browsers abgelegt (Service Worker).',
+          'Web sitesi, işlevlerini sunabilmek için verileri yalnızca yerel olarak tarayıcıda saklar (localStorage, “dt-” önekli anahtarlar): profil adı, seçilen kurs, cevaplar ve öğrenme ilerlemesi, tekrar planı, günlük hedef, ayarlar, kendi yazdığınız metinler ve otomatik bir yedek. İnternet bağlantısı olmadan kullanım için program dosyaları ve ses kayıtları tarayıcının önbelleğinde tutulur (Service Worker).') +
+        P('Diese Daten werden nicht an uns oder Dritte übermittelt. Die Speicherung ist für den von Ihnen gewünschten Dienst unbedingt erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG). Cookies werden nicht verwendet. Die Daten bleiben gespeichert, bis Sie sie löschen – in den Einstellungen der Website oder über die Browserfunktion „Websitedaten löschen“. Der lokale Speicher ist nicht verschlüsselt; Personen mit Zugriff auf dasselbe Browserprofil können ihn einsehen.',
+          'Bu veriler bize ya da üçüncü kişilere iletilmez. Saklama, talep ettiğiniz hizmet için zorunludur (Alman TDDDG § 25/2 no. 2). Çerez kullanılmaz. Veriler siz silene kadar saklanır; silmek için web sitesinin ayarlarını ya da tarayıcının “site verilerini sil” işlevini kullanabilirsiniz. Yerel bellek şifrelenmemiştir; aynı tarayıcı profiline erişimi olan kişiler bu verileri görebilir.') +
+
+        H('4. Übertragung auf ein anderes Gerät', '4. Başka bir cihaza aktarma') +
+        P('Lernstände verlassen das Gerät nur auf Ihre Veranlassung: als Exportdatei, als Übertragungslink oder als QR-Code. Beim Übertragungslink stehen die Daten im Fragment der Adresse (nach „#“), das der Browser nicht an den Server sendet. Wird der Link über einen Messenger oder per E-Mail versendet, erhält der jeweilige Anbieter Kenntnis davon. Die Kamera wird nur nach Ihrer Freigabe zum Einlesen eines QR-Codes aktiviert; die Bilder werden ausschließlich im Browser verarbeitet und weder gespeichert noch übertragen.',
+          'Öğrenme verileri cihazdan yalnızca sizin isteğinizle çıkar: dışa aktarma dosyası, aktarma bağlantısı ya da QR kod olarak. Aktarma bağlantısında veriler adresin “#” işaretinden sonraki kısmında yer alır; tarayıcı bu kısmı sunucuya göndermez. Bağlantı bir mesajlaşma uygulaması ya da e-posta ile gönderilirse ilgili hizmet sağlayıcı bunu görebilir. Kamera, QR kod okumak için yalnızca izninizle açılır; görüntüler sadece tarayıcıda işlenir, kaydedilmez ve iletilmez.') +
+
+        H('5. Sprachausgabe und Spracherkennung', '5. Sesli okuma ve konuşma tanıma') +
+        P('Sprachaufnahmen werden als Dateien von dieser Website geladen. Fehlt eine Aufnahme, wird die Sprachausgabe des Browsers verwendet. Einige Browserstimmen arbeiten serverbasiert (z. B. „Google“ in Chrome, „Online“ in Edge); in diesem Fall wird der vorzulesende Text an den jeweiligen Anbieter übermittelt. In den Einstellungen kann eine andere Stimme gewählt werden.',
+          'Ses kayıtları bu web sitesinden dosya olarak yüklenir. Bir kayıt yoksa tarayıcının sesli okuma işlevi kullanılır. Bazı tarayıcı sesleri sunucu üzerinden çalışır (ör. Chrome’da “Google”, Edge’de “Online” sesleri); bu durumda okunacak metin ilgili sağlayıcıya iletilir. Ayarlar’dan başka bir ses seçilebilir.') +
+        P('Das Mikrofon wird nur in der freiwilligen Sprechübung und nur nach Ihrer Freigabe verwendet. Die Spracherkennung erfolgt durch den Browser; je nach Browser wird die Aufnahme dazu an dessen Anbieter übermittelt (z. B. bei Chrome an Google). Es gilt die Datenschutzerklärung des jeweiligen Browserherstellers. Diese Website empfängt und speichert keine Aufnahmen.',
+          'Mikrofon yalnızca isteğe bağlı konuşma alıştırmasında ve yalnızca izninizle kullanılır. Konuşma tanıma tarayıcı tarafından yapılır; tarayıcıya bağlı olarak kayıt bu amaçla sağlayıcısına iletilir (ör. Chrome’da Google’a). Bu konuda ilgili tarayıcı üreticisinin gizlilik bildirimi geçerlidir. Bu web sitesi hiçbir kayıt almaz ve saklamaz.') +
+
+        H('6. Keine Analyse, keine Werbung, keine externen Inhalte', '6. Analiz, reklam ve harici içerik yok') +
+        P('Es werden keine Analyse- oder Tracking-Dienste, keine Werbung und keine Benutzerkonten eingesetzt. Schriftarten, Skripte und Bilder werden ausschließlich von dieser Website geladen. Eine Weitergabe von Daten oder eine automatisierte Entscheidungsfindung findet nicht statt.',
+          'Analiz ya da takip hizmeti, reklam ve kullanıcı hesabı kullanılmaz. Yazı tipleri, betikler ve görseller yalnızca bu web sitesinden yüklenir. Veriler kimseyle paylaşılmaz ve otomatik karar verme yapılmaz.') +
+
+        H('7. Kinder und Jugendliche', '7. Çocuklar ve gençler') +
+        P('Die Website richtet sich auch an Kinder und Jugendliche. Für die Nutzung sind weder Name noch E-Mail-Adresse oder Alter erforderlich; als Profilname genügt ein Fantasiename. Erziehungsberechtigte können alle gespeicherten Daten über den Export einsehen und in den Einstellungen löschen.',
+          'Web sitesi çocuklara ve gençlere de yöneliktir. Kullanım için ad, e-posta adresi ya da yaş gerekmez; profil adı olarak bir takma ad yeterlidir. Veliler, saklanan tüm verileri dışa aktarma ile görebilir ve Ayarlar’dan silebilir.') +
+
+        H('8. Ihre Rechte', '8. Haklarınız') +
+        P('Sie haben das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch (Art. 15–21 DSGVO). Da Lerndaten nur auf Ihrem Gerät gespeichert werden, können Sie diese Rechte unmittelbar selbst ausüben; uns liegen keine Daten vor, die eine Identifizierung ermöglichen. Für die Protokolldaten bei GitHub wenden Sie sich an GitHub. Sie haben zudem das Recht, sich bei einer Datenschutz-Aufsichtsbehörde zu beschweren (Art. 77 DSGVO).',
+          'Bilgi alma, düzeltme, silme, işlemenin kısıtlanması, veri taşınabilirliği ve itiraz haklarına sahipsiniz (GDPR md. 15–21). Öğrenme verileri yalnızca cihazınızda saklandığından bu hakları doğrudan kendiniz kullanabilirsiniz; elimizde sizi tanımlamaya yarayan hiçbir veri yoktur. GitHub’daki kayıt verileri için GitHub’a başvurunuz. Ayrıca bir veri koruma denetim makamına şikâyette bulunma hakkınız vardır (GDPR md. 77).') +
+
+        H('9. Änderungen', '9. Değişiklikler') +
+        P('Diese Datenschutzerklärung wird angepasst, wenn sich die Website ändert. Es gilt die jeweils hier veröffentlichte Fassung.',
+          'Web sitesi değiştiğinde bu gizlilik bildirimi güncellenir. Burada yayımlanan güncel sürüm geçerlidir.') +
       '</div>' +
 
-      '<div class="card lesson section"><h2>💡 ' + esc(L('Ideen & Methoden, auf denen das Lernen aufbaut', 'Öğrenme yöntemimizin dayandığı fikirler')) + '</h2><p>' + esc(L('Die Umsetzung ist eigen, die Ideen stammen von anderen:', 'Uygulama bize ait, fikirler başkalarından:')) + '</p><ul>' +
-        li(esc(L('Lernkartei mit Fächern – Sebastian Leitner („So lernt man lernen“, 1972)', 'Bölmeli kelime kartları – Sebastian Leitner („So lernt man lernen“, 1972)'))) +
-        li(esc(L('Verteiltes Wiederholen und Vergessenskurve – Hermann Ebbinghaus („Über das Gedächtnis“, 1885) und die Forschung danach', 'Aralıklı tekrar ve unutma eğrisi – Hermann Ebbinghaus („Über das Gedächtnis“, 1885) ve sonraki araştırmalar'))) +
-        li(esc(L('Niveaustufen A1–C2 – Gemeinsamer Europäischer Referenzrahmen für Sprachen (GER) des Europarats', 'A1–C2 seviyeleri – Avrupa Konseyi’nin Diller için Avrupa Ortak Başvuru Metni (AOBM/CEFR)'))) +
-        li(esc(L('Tagesziel, Serie und Hörübungen kennt man aus vielen Lern-Apps – übernommen ist nur die Idee, keine Texte, Grafiken oder Designs.', 'Günlük hedef, seri ve dinleme alıştırmaları birçok öğrenme uygulamasından tanıdık – sadece fikir alındı; metin, görsel ya da tasarım alınmadı.'))) +
-      '</ul></div>' +
-
-      '<div class="card lesson section" id="privacy"><h2>🔒 ' + esc(L('Datenschutzerklärung', 'Gizlilik bildirimi')) + '</h2>' +
-        '<p>' + esc(L('Diese Erklärung ist bewusst einfach geschrieben, damit auch Kinder und Jugendliche sie verstehen. Sie beschreibt, was beim Benutzen dieser Seite tatsächlich mit Daten passiert.',
-          'Bu bildirimi, çocuklar ve gençler de anlayabilsin diye bilerek sade yazdık. Bu siteyi kullanırken verilere gerçekte ne olduğunu anlatıyor.')) + '</p>' +
-
-        '<h3>' + esc(L('1. Wer ist verantwortlich?', '1. Sorumlu kim?')) + '</h3><p>' +
-          esc(L('Verantwortlich im Sinne der Datenschutz-Grundverordnung (DSGVO) ist Sinan Demir, der diese kostenlose, werbefreie Lernseite privat und ohne Gewinnabsicht als Open-Source-Projekt betreibt. Kontakt: über die Fehlermeldungen („Issues“) des Projekts bei GitHub. Bitte beachte: Was du dort schreibst, ist öffentlich sichtbar, und du brauchst ein GitHub-Konto. Schreib dort deshalb keine persönlichen Angaben hinein – für deine Frage brauchen wir keine.',
-            'Avrupa Birliği Genel Veri Koruma Tüzüğü (GDPR/DSGVO) anlamında sorumlu kişi, bu ücretsiz ve reklamsız öğrenme sitesini kâr amacı gütmeden, kişisel olarak ve açık kaynak proje şeklinde yürüten Sinan Demir’dir. İletişim: GitHub’daki proje sayfasında “Issues” (bildirimler) bölümü üzerinden. Unutma: Oraya yazdıkların herkese açıktır ve bir GitHub hesabına ihtiyacın var. Bu yüzden oraya kişisel bilgilerini yazma – sorunu anlamamız için bunlara gerek yok.')) +
-          ' ' + ext(REPO + '/issues', L('Kontakt über GitHub', 'GitHub üzerinden iletişim')) + '</p>' +
-
-        '<h3>' + esc(L('2. Beim Aufrufen der Seite (Hosting bei GitHub)', '2. Siteyi açtığında (GitHub’da barındırma)')) + '</h3><p>' +
-          esc(L('Die Seite liegt bei GitHub Pages, einem Dienst von GitHub, Inc. (USA). Wie bei jeder Webseite schickt dein Browser beim Aufruf technische Angaben mit, vor allem deine IP-Adresse, dazu z. B. Uhrzeit, aufgerufene Datei und Browser-Kennung. Laut GitHub wird die IP-Adresse jedes Besuchers aus Sicherheitsgründen protokolliert und gespeichert – auch ohne GitHub-Konto. Diese Protokolle führt GitHub; wir bekommen sie nicht zu sehen und werten nichts aus. Wie lange GitHub sie aufbewahrt, legt GitHub fest.',
-            'Site, GitHub, Inc. (ABD) şirketinin bir hizmeti olan GitHub Pages’te duruyor. Her web sitesinde olduğu gibi tarayıcın siteyi açarken bazı teknik bilgileri de gönderir: başta IP adresin, ayrıca örneğin saat, açılan dosya ve tarayıcı bilgisi. GitHub’a göre her ziyaretçinin IP adresi güvenlik amacıyla kaydedilir ve saklanır – GitHub hesabın olmasa bile. Bu kayıtları GitHub tutar; biz bunları görmüyor ve hiçbir şekilde incelemiyoruz. Ne kadar süre saklanacağına GitHub karar verir.')) + '</p><p>' +
-          esc(L('Rechtsgrundlage ist unser berechtigtes Interesse (Art. 6 Abs. 1 lit. f DSGVO), die Seite kostenlos, sicher und zuverlässig anbieten zu können, ohne selbst einen Server zu betreiben. GitHub nimmt am EU-US-Datenschutzrahmen (Data Privacy Framework) teil; für Übermittlungen in die USA gilt damit der Angemessenheitsbeschluss der EU-Kommission (Art. 45 DSGVO), zusätzlich nutzt GitHub die EU-Standardvertragsklauseln.',
-            'Hukuki dayanak, siteyi kendi sunucumuz olmadan ücretsiz, güvenli ve sorunsuz sunabilme konusundaki meşru menfaatimizdir (GDPR md. 6/1-f). GitHub, AB-ABD Veri Gizliliği Çerçevesi’ne (Data Privacy Framework) katılıyor; bu yüzden ABD’ye yapılan aktarımlarda AB Komisyonu’nun yeterlilik kararı geçerlidir (GDPR md. 45). GitHub ayrıca AB standart sözleşme maddelerini de kullanıyor.')) +
-          ' ' + ext('https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection', L('GitHub-Dokumentation', 'GitHub belgeleri')) + ' · ' +
-          ext('https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement', L('Datenschutzerklärung von GitHub', 'GitHub gizlilik bildirimi')) + '</p>' +
-
-        '<h3>' + esc(L('3. Was auf deinem Gerät gespeichert wird', '3. Cihazında neler saklanır')) + '</h3><p>' +
-          esc(L('Damit die Seite funktioniert, speichert sie im Browser auf deinem Gerät (localStorage, Einträge beginnen mit „dt-“): Profilname, gewählter Kurs, deine Antworten und Fehler, der Wiederholungsplan, Tagesziel und Serie, deine Einstellungen und eigene Texte. Dazu kommen eine automatische Sicherungskopie deines Stands, ein angefangener Einstufungstest und – nur beim Übertragen – Teile eines QR-Codes. Damit die Seite auch ohne Internet läuft, legt der Browser außerdem die Programmdateien und Aufnahmen in einem Offline-Speicher ab (Service Worker, Cache „dt-“). Und die Seite bittet den Browser, diese Daten nicht von selbst zu löschen, wenn der Speicher knapp wird.',
-            'Sitenin çalışabilmesi için tarayıcı, cihazında bazı bilgileri saklar (localStorage, “dt-” ile başlayan kayıtlar): profil adın, seçtiğin kurs, cevapların ve hataların, tekrar planın, günlük hedefin ve serin, ayarların ve kendi metinlerin. Bunlara ek olarak ilerlemenin otomatik bir yedeği, yarım kalmış bir seviye testi ve – yalnızca aktarma sırasında – QR kod parçaları da saklanır. Site internet olmadan da çalışsın diye tarayıcı, program dosyalarını ve ses kayıtlarını çevrimdışı bir bellekte tutar (Service Worker, “dt-” önbelleği). Ayrıca site, bellek azaldığında bu verileri kendiliğinden silmemesini tarayıcıdan rica eder.')) + '</p><p>' +
-          esc(L('Nichts davon wird an uns oder an andere gesendet – wir haben keinen Server, der es empfangen könnte. Diese Speicherung ist technisch unbedingt nötig, damit die Seite das tut, was du von ihr willst (§ 25 Abs. 2 Nr. 2 TDDDG); eine Einwilligung ist dafür nicht nötig, und es gibt keine Cookies. Die Daten bleiben, bis du sie löschst: einzelne Profile oder einen Kurs in den Einstellungen, alles auf einmal in den Browser-Einstellungen („Websitedaten löschen“).',
-            'Bunların hiçbiri bize ya da başkasına gönderilmez – bunları alabilecek bir sunucumuz yok. Bu saklama, sitenin senden beklenen işi yapabilmesi için teknik olarak zorunludur (Alman TDDDG § 25/2 no. 2); bunun için onay gerekmez ve çerez kullanılmaz. Veriler sen silene kadar kalır: tek tek profilleri ya da bir kursu Ayarlar’dan, hepsini birden tarayıcı ayarlarından (“site verilerini sil”) silebilirsin.')) + '</p><p>' +
-          esc(L('Gut zu wissen: Der Speicher ist nicht verschlüsselt. Andere Personen, die dasselbe Gerät und Browserprofil benutzen, und andere Seiten unter sinandmrr.github.io können technisch darauf zugreifen.',
-            'Bilmende fayda var: Bu bellek şifrelenmemiştir. Aynı cihazı ve tarayıcı profilini kullanan başka kişiler ve sinandmrr.github.io altındaki başka sayfalar teknik olarak buna erişebilir.')) + '</p>' +
-
-        '<h3>' + esc(L('4. Auf ein anderes Gerät übertragen (Datei, Link, QR-Code)', '4. Başka bir cihaza aktarma (dosya, bağlantı, QR kod)')) + '</h3><p>' +
-          esc(L('Dein Lernstand verlässt das Gerät nur, wenn du es selbst willst. Eine Export-Datei entsteht nur, wenn du sie herunterlädst. Beim Übertragungslink steht dein Lernstand (mit deinen eigenen Texten) hinter dem # in der Adresse – dieser Teil wird vom Browser nicht an GitHub gesendet. Schickst du den Link aber per Messenger oder E-Mail, kann der jeweilige Dienst ihn lesen. Beim QR-Code öffnet sich die Kamera nur, wenn du auf „QR-Code scannen“ tippst und es erlaubst. Die Bilder werden nur in deinem Browser ausgewertet, um den Code zu lesen, und weder gespeichert noch gesendet. Beim Verlassen der Seite geht die Kamera aus.',
-            'Öğrenme verilerin cihazından ancak sen istersen çıkar. Dışa aktarma dosyası yalnızca sen indirirsen oluşur. Aktarma bağlantısında ilerlemen (kendi metinlerinle birlikte) adresteki # işaretinin arkasında durur – tarayıcı bu kısmı GitHub’a göndermez. Ama bağlantıyı mesajlaşma uygulamasıyla ya da e-postayla gönderirsen o hizmet bağlantıyı okuyabilir. QR kodda kamera yalnızca sen “QR kodu tara”ya dokunup izin verirsen açılır. Görüntüler sadece kodu okumak için tarayıcında işlenir; hiçbir yere kaydedilmez ya da gönderilmez. Sayfadan çıkınca kamera kapanır.')) + '</p>' +
-
-        '<h3>' + esc(L('5. Vorlesen', '5. Sesli okuma')) + '</h3><p>' +
-          esc(L('Die Aufnahmen sind fertige Dateien von derselben Seite (GitHub Pages, siehe Punkt 2). Fehlt eine Aufnahme, liest die Stimme deines Geräts vor. Manche dieser Stimmen arbeiten online – etwa „Google …“ in Chrome oder „… Online“ in Edge: Dann schickt dein Browser den vorzulesenden Übungssatz an Google bzw. Microsoft. Wenn du das nicht möchtest, wähle in den Einstellungen eine andere Gerätestimme.',
-            'Ses kayıtları aynı siteden gelen hazır dosyalardır (GitHub Pages, bkz. madde 2). Bir kayıt eksikse cihazının sesi okur. Bu seslerin bazıları çevrim içi çalışır – örneğin Chrome’daki “Google …” ya da Edge’deki “… Online” sesleri: O zaman tarayıcın okunacak alıştırma cümlesini Google’a ya da Microsoft’a gönderir. Bunu istemiyorsan Ayarlar’dan başka bir cihaz sesi seç.')) + '</p>' +
-
-        '<h3>' + esc(L('6. Mikrofon (freiwillige Sprechübung)', '6. Mikrofon (isteğe bağlı konuşma alıştırması)')) + '</h3><p>' +
-          esc(L('Das Mikrofon wird nur benutzt, wenn du in der Übung „Sprechen“ darauf tippst und es erlaubst. Die Erkennung übernimmt dein Browser, nicht diese Seite – je nach Browser wird die Aufnahme dafür an dessen Anbieter geschickt (z. B. Chrome an Google). Dafür gilt die Datenschutzerklärung deines Browsers. Wir selbst empfangen und speichern keine Aufnahmen. Du kannst die Übung jederzeit überspringen oder den Satz einfach laut sagen.',
-            'Mikrofon yalnızca “Konuşma” alıştırmasında üzerine dokunup izin verirsen kullanılır. Konuşmayı bu site değil, tarayıcın tanır – tarayıcına göre kayıt bunun için sağlayıcısına gönderilir (ör. Chrome’da Google’a). Bunun için tarayıcının gizlilik bildirimi geçerlidir. Biz hiçbir kayıt almıyor ve saklamıyoruz. Alıştırmayı istediğin zaman atlayabilir ya da cümleyi sadece sesli söyleyebilirsin.')) + '</p>' +
-
-        '<h3>' + esc(L('7. Was es hier nicht gibt', '7. Burada olmayanlar')) + '</h3><p>' +
-          esc(L('Keine Cookies, keine Analyse- oder Tracking-Dienste, keine Werbung, kein Konto und keine Anmeldung, keine Weitergabe oder kein Verkauf von Daten, keine automatisierten Entscheidungen über dich. Es werden keine Schriftarten, Skripte oder Bilder von fremden Servern geladen – alles kommt von dieser Seite.',
-            'Çerez yok, analiz ya da takip hizmeti yok, reklam yok, hesap ve üyelik yok, veriler kimseye verilmez ya da satılmaz, hakkında otomatik kararlar alınmaz. Başka sunuculardan yazı tipi, betik ya da görsel yüklenmez – her şey bu siteden gelir.')) + '</p>' +
-
-        '<h3>' + esc(L('8. Für Kinder und Eltern', '8. Çocuklar ve ebeveynler için')) + '</h3><p>' +
-          esc(L('Die Seite ist auch für Kinder gedacht. Man muss keinen Namen, keine E-Mail-Adresse und kein Alter angeben; als Profilname reicht ein Spitzname. Eltern können alles, was gespeichert ist, in den Einstellungen sehen (Export) und löschen. Liebe Kinder: Wenn ihr den Mikrofon- oder Kamera-Knopf benutzen wollt, fragt am besten vorher eure Eltern.',
-            'Site çocuklar için de düşünüldü. Ad, e-posta adresi ya da yaş girmek gerekmez; profil adı olarak bir takma ad yeter. Ebeveynler saklanan her şeyi Ayarlar’da görebilir (dışa aktarma) ve silebilir. Sevgili çocuklar: Mikrofon ya da kamera düğmesini kullanmak istediğinizde önce anne babanıza sormanız en iyisi.')) + '</p>' +
-
-        '<h3>' + esc(L('9. Deine Rechte', '9. Hakların')) + '</h3><p>' +
-          esc(L('Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch (Art. 15–21 DSGVO). Weil alle Lerndaten nur auf deinem Gerät liegen, kannst du die meisten Rechte direkt selbst ausüben: ansehen und mitnehmen per Export, ändern und löschen in den Einstellungen oder im Browser. Wir selbst haben keine Daten, mit denen wir dich erkennen könnten. Für die Protokolle bei GitHub (Punkt 2) wende dich an GitHub, das dafür einen Datenschutzbeauftragten hat. Außerdem kannst du dich bei einer Datenschutz-Aufsichtsbehörde beschweren (Art. 77 DSGVO), zum Beispiel in dem Land, in dem du wohnst.',
-            'Bilgi alma, düzeltme, silme, işlemeyi kısıtlama, veri taşınabilirliği ve itiraz hakların var (GDPR md. 15–21). Tüm öğrenme verilerin yalnızca kendi cihazında durduğu için bu hakların çoğunu doğrudan kendin kullanabilirsin: dışa aktarma ile görebilir ve yanında götürebilir, Ayarlar’da ya da tarayıcında değiştirebilir ve silebilirsin. Bizde seni tanıyabileceğimiz hiçbir veri yok. GitHub’daki kayıtlar (madde 2) için GitHub’a başvur; GitHub’ın bunun için bir veri koruma görevlisi var. Ayrıca bir veri koruma denetim makamına şikâyette bulunabilirsin (GDPR md. 77), örneğin yaşadığın ülkedeki makama.')) + '</p>' +
-
-        '<h3>' + esc(L('10. Änderungen', '10. Değişiklikler')) + '</h3><p>' +
-          esc(L('Ändert sich etwas an der Seite, das Daten betrifft, passen wir diese Erklärung an. Das Datum unten zeigt den aktuellen Stand; frühere Fassungen sind im Verlauf des Projekts bei GitHub einsehbar.',
-            'Sitede verileri ilgilendiren bir şey değişirse bu bildirimi güncelleriz. Aşağıdaki tarih güncel hâlini gösterir; önceki sürümler GitHub’daki proje geçmişinde görülebilir.')) + '</p>' +
+      '<div class="card lesson section" id="copyright"><h2>' + esc(L('Urheberrecht', 'Telif hakkı')) + '</h2>' +
+        '<p>' + esc(L('Lehrplan, Erklärungen, Übungen, Wortlisten, Beispielsätze, Dialoge, Grafiken, Design und Programmcode: © 2026 Sinan Demir. Alle Rechte vorbehalten. Die Veröffentlichung des Quellcodes auf GitHub räumt keine Nutzungsrechte ein.',
+          'Müfredat, açıklamalar, alıştırmalar, kelime listeleri, örnek cümleler, diyaloglar, görseller, tasarım ve program kodu: © 2026 Sinan Demir. Tüm hakları saklıdır. Kaynak kodunun GitHub’da yayımlanması herhangi bir kullanım hakkı vermez.')) +
+          ' ' + ext(REPO + '/blob/main/LICENSE', 'LICENSE') + '</p>' +
       '</div>' +
-      '<p class="muted small">' + esc(L('Stand: ', 'Güncelleme: ') + LEGAL_DATE + ' · ' + L('Sorgfältig recherchiert, aber keine Rechtsberatung. Fehler entdeckt? Schreib uns über GitHub.', 'Özenle araştırıldı ama hukuki danışmanlık değildir. Bir hata mı gördün? GitHub üzerinden yaz.')) +
-        ' · ' + ext(REPO + '/blob/main/CREDITS.md', L('Alle Nachweise (CREDITS.md)', 'Tüm kaynaklar (CREDITS.md)')) + '</p>';
+
+      '<div class="card lesson section" id="licenses"><h2>' + esc(L('Lizenzen von Drittkomponenten', 'Üçüncü taraf bileşenlerin lisansları')) + '</h2>' +
+        '<div class="tbl-wrap"><table class="stack"><thead><tr><th>' + esc(L('Komponente', 'Bileşen')) + '</th><th>' + esc(L('Lizenz', 'Lisans')) + '</th><th>' + esc(L('Verwendung', 'Kullanım')) + '</th></tr></thead><tbody>' + tools + '</tbody></table></div>' +
+        H('Stimmen der Sprachaufnahmen', 'Ses kayıtlarındaki sesler') +
+        '<div class="tbl-wrap"><table class="stack"><thead><tr><th>' + esc(L('Stimme', 'Ses')) + '</th><th>' + esc(L('Sprache', 'Dil')) + '</th><th>' + esc(L('Datensatz', 'Veri seti')) + '</th><th>' + esc(L('Lizenz', 'Lisans')) + '</th><th>' + esc(L('Nachweis', 'Kaynak')) + '</th></tr></thead><tbody>' + voiceRows + '</tbody></table></div>' +
+      '</div>' +
+
+      '<p class="muted small">' + esc(L('Stand: ', 'Güncelleme: ') + LEGAL_DATE) + ' · ' + ext(REPO + '/blob/main/CREDITS.md', L('Quellennachweise (CREDITS.md)', 'Kaynakça (CREDITS.md)')) + '</p>';
   }
 
   /* ================= Render ================= */
