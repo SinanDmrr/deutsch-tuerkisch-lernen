@@ -9,7 +9,7 @@
   var LEGACY_KEYS = ['kopru.v1'];    // frühere Schlüssel, werden einmalig übernommen
   var DT = window.DT;
   var SCHEMA = DT.storage.SCHEMA;    // Version des Speicherformats (Migrationen nur in js/core/storage.js)
-  var APP_VERSION = '2026-12-10.10';  // bei jedem Release erhöhen (auch in index.html ?v=…)
+  var APP_VERSION = '2026-12-10.11';  // bei jedem Release erhöhen (auch in index.html ?v=…)
   var LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
   var app = document.getElementById('app');
 
@@ -178,7 +178,8 @@
     qrSend1: ['Halte die Handy-Kamera auf den Code und tippe auf den Link, der erscheint.', 'Telefonun kamerasını koda tut ve çıkan bağlantıya dokun.'],
     qrSend2: ['Oder öffne diese Seite auf dem Handy und tippe auf „📷 QR-Code scannen“.', 'Ya da telefonda bu siteyi aç ve “📷 QR kodu tara”ya dokun.'],
     qrNext: ['Nächster Code ▶', 'Sonraki kod ▶'],
-    qrPart: ['Dein Fortschritt ist groß, darum gibt es {n} Codes. Das ist Code {i} von {n}: Scanne ihn, dann tippe hier auf „Nächster Code“ und scanne den nächsten genauso.', 'İlerlemen büyük olduğu için {n} kod var. Bu, {n} kodun {i}. kodu: Onu tara, sonra burada “Sonraki kod”a dokun ve sonrakini de aynı şekilde tara.'],
+    qrPartCount: ['Code {i} von {n}', 'Kod {i} / {n}'],
+    qrPart: ['Es sind viele Daten – sie passen nicht in einen einzigen Code. Bitte nacheinander scannen: Code scannen, Link öffnen und warten, bis „angekommen“ erscheint. Dann hier auf „Nächster Code“ tippen.', 'Veri çok olduğu için tek bir koda sığmıyor. Lütfen sırayla tara: Kodu tara, bağlantıyı aç ve “geldi” yazısını bekle. Sonra burada “Sonraki kod”a dokun.'],
     qrPartSaved: ['Code {i} von {n} ist angekommen', '{n} koddan {i}. kod geldi'],
     qrPartNext: ['Schon {h} von {n} da. Tippe am anderen Gerät auf „Nächster Code ▶“ und scanne ihn genauso – nach dem letzten Code wird alles automatisch übernommen.', '{n} kodun {h} tanesi geldi. Diğer cihazda “Sonraki kod ▶”a dokun ve onu da aynı şekilde tara – son koddan sonra her şey kendiliğinden alınır.'],
     qrDone: ['Fertig – wurde gelesen', 'Tamam – okundu'],
@@ -3541,10 +3542,10 @@
   function viewQrSend() {
     return '<h1>🔳 ' + esc(t('qrSendTitle')) + '</h1><div class="card section qr-card">' +
       '<ol class="guide-steps big-steps"><li>' + esc(t('qrSend1')) + '</li><li>' + esc(t('qrSend2')) + '</li></ol>' +
+      '<div id="qr-info" class="next-step" role="status" hidden></div>' +
       '<div id="qr-box" class="qr-box" aria-live="off"><p class="muted">…</p></div>' +
-      '<p id="qr-info" class="next-step" role="status" hidden></p>' +
       '<p id="qr-delta" class="muted small" hidden></p>' +
-      '<div class="btn-row"><button class="btn primary big" id="qr-next" data-act="qr-next" hidden>' + esc(t('qrNext')) + '</button>' +
+      '<div class="btn-row"><button class="btn big" id="qr-next" data-act="qr-next" hidden>' + esc(t('qrNext')) + '</button>' +
       '<button class="btn big" data-act="qr-done">' + esc(t('qrDone')) + '</button></div></div>';
   }
   var QR_SENT_KEY = 'dt-qr-sent';   // { profilId: Zeitpunkt } – bis wann das andere Gerät per QR schon alles bekommen hat
@@ -3554,7 +3555,11 @@
     var run = qrRun, box = document.getElementById('qr-box'), info = document.getElementById('qr-info');
     if (!run || !run.svgs || !box) return;
     box.innerHTML = run.svgs[run.k];
-    if (info && run.svgs.length > 1) { info.hidden = false; info.textContent = t('qrPart', { i: run.k + 1, n: run.svgs.length }); }
+    if (info && run.svgs.length > 1) {
+      info.hidden = false;
+      info.innerHTML = '<div class="qr-count-row"><b class="qr-count">' + esc(t('qrPartCount', { i: run.k + 1, n: run.svgs.length })) + '</b>' +
+        '<button class="btn primary" data-act="qr-next">' + esc(t('qrNext')) + '</button></div>' + esc(t('qrPart'));
+    }
   }
   function qrSendStart() {
     var box = document.getElementById('qr-box'); if (!box) return;
