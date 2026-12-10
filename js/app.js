@@ -9,7 +9,7 @@
   var LEGACY_KEYS = ['kopru.v1'];    // frühere Schlüssel, werden einmalig übernommen
   var DT = window.DT;
   var SCHEMA = DT.storage.SCHEMA;    // Version des Speicherformats (Migrationen nur in js/core/storage.js)
-  var APP_VERSION = '2026-12-10.4';  // bei jedem Release erhöhen (auch in index.html ?v=…)
+  var APP_VERSION = '2026-12-10.5';  // bei jedem Release erhöhen (auch in index.html ?v=…)
   var LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
   var app = document.getElementById('app');
 
@@ -148,31 +148,33 @@
     confirmDelete: ['Profil „{n}“ wirklich löschen?', '“{n}” profili silinsin mi?'],
     clickAgain: ['→ zum Bestätigen nochmal klicken', '→ onaylamak için tekrar tıkla'],
     imported: ['Fortschritt importiert ✔', 'İlerleme içe aktarıldı ✔'],
-    transferTitle: ['Auf ein anderes Gerät übertragen', 'Başka bir cihaza aktar'],
+    transferTitle: ['Fortschritt aufs andere Gerät', 'İlerlemeyi diğer cihaza taşı'],
     transferIntro: ['Dein Fortschritt liegt nur in diesem Browser. Mit einem Übertragungslink holst du ihn auf dein anderes Gerät – ohne Konto und ohne Server. Beim Einlesen wird zusammengeführt: pro Aufgabe gilt der neuere Stand, nichts wird gelöscht.', 'İlerlemen yalnızca bu tarayıcıda kayıtlıdır. Aktarım bağlantısıyla onu hesap ve sunucu olmadan diğer cihazına taşıyabilirsin. İçe aktarırken veriler birleştirilir: her görev için daha yeni olan durum geçerli olur, hiçbir şey silinmez.'],
     guideToPc: ['📱 → 💻 Vom Handy auf PC / Laptop', '📱 → 💻 Telefondan bilgisayara'],
     guideToPhone: ['💻 → 📱 Vom PC / Laptop auf Handy', '💻 → 📱 Bilgisayardan telefona'],
-    guidePc1: ['Am Handy: Tippe unten auf „📤 An mein anderes Gerät senden“.', 'Telefonda: Aşağıdaki “📤 Diğer cihazıma gönder” düğmesine dokun.'],
+    guidePc1: ['Am Handy: Tippe unten auf „📤 Fortschritt aufs andere Gerät schicken“.', 'Telefonda: Aşağıdaki “📤 İlerlemeyi diğer cihaza gönder” düğmesine dokun.'],
     guidePc2: ['Wähle im Teilen-Fenster einen Weg und schicke den Link an dich selbst – zum Beispiel per WhatsApp (Chat mit „Du“), Telegram („Gespeicherte Nachrichten“) oder E-Mail an dich.', 'Paylaşma penceresinde bir yol seç ve bağlantıyı kendine gönder – örneğin WhatsApp (“Siz” sohbeti), Telegram (“Kayıtlı Mesajlar”) ya da kendi e-posta adresine.'],
     guidePc3: ['Am PC / Laptop: Öffne dieselbe Nachricht (WhatsApp Web, Telegram Web oder dein E-Mail-Postfach im Browser) und klicke auf den Link.', 'Bilgisayarda: Aynı mesajı aç (WhatsApp Web, Telegram Web ya da tarayıcıdaki e-posta kutun) ve bağlantıya tıkla.'],
     guidePc4: ['Die Seite öffnet sich und übernimmt den Stand automatisch – fertig. Mit „📤 Zurückschicken“ geht dein PC-Stand aufs Handy.', 'Sayfa açılır ve durumu kendiliğinden alır – bu kadar. “📤 Geri gönder” ile bilgisayardaki durum telefona gider.'],
-    guideLap1: ['Am PC / Laptop: Klicke unten auf „📤 An mein anderes Gerät senden“ – der Link wird kopiert.', 'Bilgisayarda: Aşağıdaki “📤 Diğer cihazıma gönder” düğmesine tıkla – bağlantı kopyalanır.'],
+    guideLap1: ['Am PC / Laptop: Klicke unten auf „📤 Fortschritt aufs andere Gerät schicken“ – der Link wird kopiert.', 'Bilgisayarda: Aşağıdaki “📤 İlerlemeyi diğer cihaza gönder” düğmesine tıkla – bağlantı kopyalanır.'],
     guideLap2: ['Füge den Link in einen Chat mit dir selbst ein (WhatsApp Web: Chat mit „Du“, Telegram: „Gespeicherte Nachrichten“).', 'Bağlantıyı kendinle olan bir sohbete yapıştır (WhatsApp Web’de “Siz” sohbeti, Telegram’da “Kayıtlı Mesajlar”).'],
     guideLap3: ['Am Handy: Öffne die Nachricht und tippe auf den Link.', 'Telefonda: Mesajı aç ve bağlantıya dokun.'],
     guideLap4: ['Der Stand wird automatisch übernommen – fertig.', 'Durum kendiliğinden alınır – bu kadar.'],
     guideNote: ['Wichtig: Der Fortschritt gehört zum Browser. Öffnet sich der Link in einem anderen Browser als sonst (z. B. Samsung Internet statt Chrome), landet der Stand dort. Kopiere den Link dann und füge ihn in deinem gewohnten Browser bei „Link oder Code einfügen“ ein.', 'Önemli: İlerleme tarayıcıya bağlıdır. Bağlantı her zaman kullandığından farklı bir tarayıcıda açılırsa (örneğin Chrome yerine Samsung Internet), durum orada kaydedilir. O zaman bağlantıyı kopyala ve alışık olduğun tarayıcıda “Bağlantıyı ya da kodu yapıştır” alanına yapıştır.'],
     guideFile: ['Alternative ohne Link: „⬇️ Exportieren“ → Datei per LocalSend, AirDrop, Quick Share, Kabel oder E-Mail aufs andere Gerät → dort „⬆️ Importieren“.', 'Bağlantı olmadan: “⬇️ Dışa aktar” → dosyayı LocalSend, AirDrop, Quick Share, kablo ya da e-postayla diğer cihaza gönder → orada “⬆️ İçe aktar”.'],
-    transferMake: ['📤 An mein anderes Gerät senden', '📤 Diğer cihazıma gönder'],
-    transferSteps1: ['Tippe auf „📤 An mein anderes Gerät senden“ und schicke den Link an dich selbst – z. B. per WhatsApp (Chat mit „Du“), Telegram („Gespeicherte Nachrichten“), E-Mail oder AirDrop. Am PC wird der Link kopiert: einfach in so einen Chat einfügen.', '“📤 Diğer cihazıma gönder”e dokun ve bağlantıyı kendine gönder – örneğin WhatsApp (“Siz” sohbeti), Telegram (“Kayıtlı Mesajlar”), e-posta ya da AirDrop ile. Bilgisayarda bağlantı kopyalanır: Böyle bir sohbete yapıştırman yeterli.'],
-    transferSteps2: ['Auf dem anderen Gerät den Link öffnen. Der Stand wird automatisch übernommen – pro Aufgabe gilt der neuere Stand, nichts wird gelöscht.', 'Diğer cihazda bağlantıyı aç. Durum kendiliğinden alınır – her görev için daha yeni olan geçerli olur, hiçbir şey silinmez.'],
-    transferSteps3: ['Dort auf „📤 Zurückschicken“ tippen und den Link wieder öffnen – dann sind beide Geräte auf demselben Stand.', 'Orada “📤 Geri gönder”e dokun ve bağlantıyı yine aç – böylece iki cihaz da aynı durumda olur.'],
-    transferMoreHelp: ['Genauere Anleitung', 'Ayrıntılı anlatım'],
-    transferDoneTitle: ['✔ Stand vom anderen Gerät übernommen', '✔ Diğer cihazdaki durum alındı'],
+    transferMake: ['📤 Fortschritt aufs andere Gerät schicken', '📤 İlerlemeyi diğer cihaza gönder'],
+    transferSteps1: ['Auf den Knopf tippen und den Link an dich selbst schicken – zum Beispiel per WhatsApp.', 'Düğmeye dokun ve bağlantıyı kendine gönder – örneğin WhatsApp ile.'],
+    transferSteps2: ['Auf dem anderen Gerät den Link antippen – fertig.', 'Diğer cihazda bağlantıya dokun – bu kadar.'],
+    transferEasy: ['Ganz einfach und ohne Anmeldung:', 'Çok kolay, üyelik gerekmez:'],
+    transferNextPc: ['✔ Der Link ist kopiert. Füge ihn jetzt in WhatsApp oder in eine E-Mail an dich selbst ein (Strg + V) und schicke ihn ab. Dann auf dem Handy antippen – fertig.', '✔ Bağlantı kopyalandı. Şimdi WhatsApp’ta ya da kendine yazdığın bir e-postada yapıştır (Ctrl + V) ve gönder. Sonra telefonda dokun – bu kadar.'],
+    transferNextPhone: ['Schicke den Link an dich selbst (z. B. WhatsApp-Chat mit dir) und tippe ihn auf dem anderen Gerät an – fertig.', 'Bağlantıyı kendine gönder (örneğin WhatsApp’ta kendinle olan sohbet) ve diğer cihazda ona dokun – bu kadar.'],
+    transferHelp: ['Hilfe und weitere Wege', 'Yardım ve başka yollar'],
+    dashTransfer: ['Am Handy und am PC lernen? Nimm deinen Fortschritt mit.', 'Hem telefonda hem bilgisayarda mı öğreniyorsun? İlerlemeni yanında götür.'],
+    transferDoneTitle: ['✔ Fertig! Dein Fortschritt vom anderen Gerät ist jetzt auch hier.', '✔ Tamam! Diğer cihazdaki ilerlemen artık burada da var.'],
     transferDoneNew: ['{c} Einträge waren neu oder aktueller.', '{c} kayıt yeni ya da daha güncel.'],
     transferDoneSame: ['Hier war schon alles auf dem neuesten Stand.', 'Burada her şey zaten güncel.'],
-    transferSendBack: ['Damit beide Geräte gleich sind, schicke deinen Stand jetzt zurück und öffne den Link dort.', 'İki cihazın da aynı olması için durumunu şimdi geri gönder ve bağlantıyı orada aç.'],
+    transferSendBack: ['Soll das andere Gerät auch deinen Stand von hier bekommen? Dann tippe auf „Zurückschicken“ und öffne den Link dort.', 'Diğer cihaz da buradaki durumunu alsın mı? O zaman “Geri gönder”e dokun ve bağlantıyı orada aç.'],
     transferBackBtn: ['📤 Zurückschicken', '📤 Geri gönder'],
-    transferLinkCopied: ['Link kopiert – füge ihn in einen Chat oder eine E-Mail an dich selbst ein.', 'Bağlantı kopyalandı – kendinle olan bir sohbete ya da kendine e-postaya yapıştır.'],
     transferShare: ['📤 Teilen', '📤 Paylaş'],
     transferCopy: ['📋 Link kopieren', '📋 Bağlantıyı kopyala'],
     transferMail: ['✉️ Per E-Mail an mich', '✉️ Kendime e-postayla gönder'],
@@ -486,28 +488,6 @@
     resetAlsoTexts: ['Auch meine Texte dieses Kurses löschen', 'Bu kurstaki metinlerimi de sil'],
     resetKeepsTexts: ['Deine eigenen Texte bleiben erhalten, wenn das Kästchen leer ist.', 'Kutu boş kalırsa kendi metinlerin silinmez.'],
     confirmResetTexts: ['Fortschritt UND alle eigenen Texte dieses Kurses löschen?', 'Bu kurstaki ilerleme VE tüm metinlerin silinsin mi?'],
-    syncTitle: ['Mit Google-Konto synchronisieren', 'Google hesabıyla eşitle'],
-    syncIntro: ['Lernst du am Handy und am PC? Melde dich auf beiden Geräten mit demselben Google-Konto an – dein Lernstand wird dann automatisch abgeglichen. Freiwillig: Ohne Anmeldung funktioniert alles wie bisher.', 'Hem telefonda hem bilgisayarda mı çalışıyorsun? İki cihazda da aynı Google hesabıyla giriş yap – öğrenme durumun kendiliğinden eşitlenir. Tamamen isteğe bağlı: Giriş yapmadan da her şey eskisi gibi çalışır.'],
-    syncSignIn: ['Mit Google anmelden', 'Google ile giriş yap'],
-    syncPrivacy: ['Gespeichert wird nur dein Lernstand (wie beim Export, inkl. eigener Texte) – in einem versteckten App-Ordner in deinem eigenen Google Drive. Die App darf nur diesen Ordner sehen, nicht deine anderen Dateien. Wir haben keinen Server und sehen deine Daten nicht. Für Kinder und Jugendliche: Bitte nur mit Erlaubnis der Eltern anmelden.', 'Yalnızca öğrenme durumun saklanır (dışa aktarmadaki gibi, kendi metinlerin dahil) – kendi Google Drive’ındaki gizli bir uygulama klasöründe. Uygulama sadece bu klasörü görebilir, diğer dosyalarını göremez. Bizim bir sunucumuz yok, verilerini görmüyoruz. Çocuklar ve gençler: Lütfen yalnızca anne ya da babandan izin alarak giriş yap.'],
-    syncLinked: ['Verbunden mit {e}', '{e} hesabına bağlı'],
-    syncOtherProfile: ['Die Synchronisierung gehört zum Profil „{n}“. Wechsle zu diesem Profil, um abzugleichen.', 'Eşitleme “{n}” profiline ait. Eşitlemek için bu profile geç.'],
-    syncLast: ['Zuletzt abgeglichen: {d}', 'Son eşitleme: {d}'],
-    syncNever: ['Noch nicht abgeglichen.', 'Henüz eşitlenmedi.'],
-    syncNow: ['🔄 Jetzt synchronisieren', '🔄 Şimdi eşitle'],
-    syncBusy: ['Wird abgeglichen …', 'Eşitleniyor …'],
-    syncDone: ['Lernstand abgeglichen ✔', 'Öğrenme durumu eşitlendi ✔'],
-    syncNeedTap: ['Tippe auf „Jetzt synchronisieren“, um mit deinem Google-Konto abzugleichen.', 'Google hesabınla eşitlemek için “Şimdi eşitle”ye dokun.'],
-    syncIconTitle: ['Mit Google synchronisieren', 'Google ile eşitle'],
-    syncFail: ['Abgleich gerade nicht möglich (offline oder Google nicht erreichbar). Dein Stand hier bleibt gespeichert.', 'Şu an eşitlenemiyor (internet yok ya da Google’a ulaşılamıyor). Buradaki durumun kayıtlı kalıyor.'],
-    syncDenied: ['Anmeldung abgebrochen.', 'Giriş iptal edildi.'],
-    syncNewer: ['In deinem Google-Konto liegt ein Stand aus einer neueren Version. Bitte lade die Seite neu (Strg+F5).', 'Google hesabındaki durum daha yeni bir sürümden. Lütfen sayfayı yenile (Ctrl+F5).'],
-    syncFound: ['In deinem Google-Konto liegt schon ein Lernstand ({n} Einträge). Er wird mit dem Profil „{p}“ zusammengeführt: Pro Aufgabe gilt der neuere Stand, nichts wird gelöscht. Vorher wird hier eine Sicherung angelegt.', 'Google hesabında zaten bir öğrenme durumu var ({n} kayıt). “{p}” profiliyle birleştirilecek: Her görev için daha yeni olan durum geçerli olur, hiçbir şey silinmez. Önce burada bir yedek alınır.'],
-    syncSignOut: ['Abmelden', 'Çıkış yap'],
-    syncDelete: ['Abmelden und Daten bei Google löschen', 'Çıkış yap ve Google’daki verileri sil'],
-    syncDeleteAsk: ['Kopie bei Google löschen?', 'Google’daki kopya silinsin mi?'],
-    syncSignedOut: ['Abgemeldet. Dein Lernstand bleibt auf diesem Gerät.', 'Çıkış yapıldı. Öğrenme durumun bu cihazda kalıyor.'],
-    syncDeleted: ['Abgemeldet und Kopie bei Google gelöscht. Dein Lernstand bleibt auf diesem Gerät.', 'Çıkış yapıldı ve Google’daki kopya silindi. Öğrenme durumun bu cihazda kalıyor.'],
     transferHasTexts: ['Der Code enthält auch deine eigenen Texte aus der Schreibwerkstatt.', 'Kod, yazma atölyesindeki kendi metinlerini de içerir.'],
     writeImportOver: ['Übernommen. Hinweis: Deine eigenen Texte brauchen jetzt mehr Platz als vorgesehen – lösche bei Gelegenheit alte Texte.', 'Aktarıldı. Not: Kendi metinlerin artık öngörülenden fazla yer kaplıyor – fırsat bulunca eski metinleri sil.'],
     loading: ['Lädt …', 'Yükleniyor …'],
@@ -614,7 +594,7 @@
     if (storageBroken && !db.active) return false;
     var ok = false;
     try { ok = DT.storage.save(localStorage, db, APP_VERSION); } catch (e) { ok = false; }
-    if (ok) { saveFailed = false; if (typeof syncSoon === 'function') syncSoon(); return true; }
+    if (ok) { saveFailed = false; return true; }
     saveFailed = true;
     var b = document.getElementById('save-banner'); if (!b && app) render();
     return false;
@@ -1202,7 +1182,6 @@
           '<span class="spacer"></span>' +
           '<button class="pill-btn" data-act="toggle-course" title="' + esc(t('courseToggle')) + ' → ' + esc(other.label) + '">' +
             '<span aria-hidden="true">⇄</span>' + flag(other.id) + '<span class="pb-label">' + esc(other.label) + '</span></button>' +
-          syncIconHtml() +
           '<a class="icon-btn only-mobile" href="#/settings" aria-label="' + esc(t('settings')) + '"' + (active === 'settings' ? ' aria-current="page"' : '') + '>⚙️</a>' +
           '<button class="icon-btn" data-act="toggle-theme" title="' + esc(t('themeToggle')) + '" aria-label="' + esc(t('themeToggle')) + '">' + (currentThemeIsDark() ? '☀️' : '🌙') + '</button>' +
         '</div>' +
@@ -1354,7 +1333,10 @@
       '<div class="card section"><div class="section-head"><h2>' + esc(t('levelProgress')) + '</h2><span class="muted small">' + esc(t('totalProgress', { lv: sld.live.join(', ') })) + ': <b>' + fmtPct(pct(s.c, s.n)) + '</b></span></div>' + levels + '</div>' +
       skillsCard(skillsLevel(sld.live)) +
       writeCounterHtml() +
-      probHtml;
+      probHtml +
+      (s.answered ? '<div class="card section transfer-dash"><p><b>📱⇄💻 ' + esc(t('dashTransfer')) + '</b></p>' +
+        '<div class="btn-row"><button class="btn primary big" data-act="transfer-make" data-out="transfer-out-dash">' + esc(t('transferMake')) + '</button>' +
+        '<a class="btn" href="#/settings">' + esc(t('transferHelp')) + '</a></div><div id="transfer-out-dash" aria-live="polite"></div></div>' : '');
   }
 
   /* ================= Lektionen ================= */
@@ -2307,7 +2289,7 @@
         (isA ? '' : '<button class="btn small" data-act="switch-profile" data-id="' + id + '">' + esc(t('switchTo')) + '</button>') +
         (Object.keys(db.profiles).length > 1 ? '<button class="btn small danger" data-act="delete-profile" data-id="' + id + '">' + esc(t('del')) + '</button>' : '') + '</div></div>';
     }).join('');
-    return '<h1>⚙️ ' + esc(t('settings')) + '</h1>' + transferDoneHtml() + transferPendingHtml() +
+    return '<h1>⚙️ ' + esc(t('settings')) + '</h1>' + transferDoneHtml() + transferPendingHtml() + transferCardHtml() +
       '<div class="card section"><h2>' + esc(t('theme')) + '</h2>' + themeSeg + '</div>' +
       '<div class="card section"><h2>' + esc(t('course')) + '</h2>' + courseSeg + '</div>' +
       '<div class="card section"><h2>🎯 ' + esc(t('dailyGoal')) + '</h2><p class="muted small">' + esc(t('dailyGoalIntro')) + '</p><div class="seg">' + [5, 10, 20].map(function (g) {
@@ -2317,7 +2299,6 @@
       '<div class="card section"><h2>' + esc(t('profiles')) + '</h2><p class="muted small">' + esc(t('profilesIntro')) + '</p>' + profiles +
         '<form class="inline-form" data-form="new-profile"><input class="input" name="name" maxlength="30" placeholder="' + esc(t('namePh')) + '" required><button class="btn" type="submit">+ ' + esc(t('newProfile')) + '</button></form></div>' +
       '<div class="card section"><h2>🔊 ' + esc(t('voiceTitle')) + '</h2>' + voiceSettingsHtml() + '</div>' +
-      syncCardHtml() + transferCardHtml() +
       '<div class="card section"><h2>' + esc(t('data')) + '</h2><p class="muted small">' + esc(t('storageNote')) + '</p>' + storageUseHtml() + '<div class="btn-row">' +
         '<button class="btn" data-act="export">' + esc(t('exportBtn')) + '</button>' +
         '<label class="btn" style="cursor:pointer">' + esc(t('importBtn')) + '<input type="file" accept="application/json,.json" data-act="import" hidden></label></div>' +
@@ -2647,7 +2628,7 @@
    * Quelle der Angaben: eigene Recherche (Stand siehe LEGAL_DATE) + CREDITS.md im Repo.
    * Stimmen-Lizenzen kommen live aus audio/manifest.json (licenses), das die Audio-Erzeugung
    * bei jedem Durchlauf aus der offiziellen MODEL_CARD jeder Stimme liest. */
-  var LEGAL_DATE = '2026-12-10';
+  var LEGAL_DATE = '2026-11-18';
   var REPO = 'https://github.com/SinanDmrr/deutsch-tuerkisch-lernen';
   var VOICE_FALLBACK = {   // nur bis das erste manifest mit „licenses“ da ist
     'de_DE-kerstin-low': { license: 'CC0', dataset: 'https://github.com/rhasspy/dataset-voice-kerstin', card: 'https://huggingface.co/rhasspy/piper-voices/blob/v1.0.0/de/de_DE/kerstin/low/MODEL_CARD' },
@@ -2744,13 +2725,8 @@
         '<h3>' + esc(L('Sprachausgabe & Mikrofon', 'Sesli okuma ve mikrofon')) + '</h3><p>' +
           esc(L('Die Aufnahmen kommen als Dateien von derselben Seite. Fehlt eine Aufnahme, liest dein Gerät lokal mit seiner eigenen Stimme vor. Das Mikrofon wird nur benutzt, wenn du in der freiwilligen Übung „Sprechen“ darauf tippst und es erlaubst: Die Erkennung übernimmt dein Browser – je nach Browser wird die Aufnahme dafür an dessen Anbieter geschickt (z. B. Chrome an Google). Wir selbst empfangen und speichern keine Aufnahmen.',
             'Kayıtlar aynı siteden dosya olarak gelir. Bir kayıt eksikse cihazın kendi sesiyle, yerel olarak okur. Mikrofon yalnızca isteğe bağlı “Konuşma” alıştırmasında üzerine dokunup izin verirsen kullanılır: Tanıma işini tarayıcın yapar – tarayıcıya göre kayıt bunun için sağlayıcısına gönderilir (ör. Chrome’da Google’a). Biz hiçbir kayıt almıyor ve saklamıyoruz.')) + '</p>' +
-        ((DT.gdrive && DT.gdrive.configured()) ? '<h3>' + esc(L('Freiwillig: Synchronisieren mit Google', 'İsteğe bağlı: Google ile eşitleme')) + '</h3><p>' +
-          esc(L('Nur wenn du in den Einstellungen selbst auf „Mit Google anmelden“ tippst, lädt die Seite den Anmeldedienst von Google (accounts.google.com) und speichert deinen Lernstand – dieselben Daten wie in der Export-Datei, also auch deine eigenen Texte – als Datei in einem versteckten App-Ordner deines eigenen Google Drive. Die App bekommt dafür nur das Recht „drive.appdata“: Sie sieht ausschließlich diesen Ordner, nicht deine anderen Dateien, E-Mails oder Kontakte. Deine E-Mail-Adresse wird nur auf deinem Gerät gespeichert, damit wir anzeigen können, womit du verbunden bist. Wir betreiben keinen Server und haben keinen Zugriff auf diese Daten; verarbeitet werden sie von Google (Google Ireland Ltd. bzw. Google LLC, USA) nach dessen Datenschutzerklärung. Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO), die du jederzeit widerrufen kannst: „Abmelden und Daten bei Google löschen“ entfernt die Kopie und den Zugriff. Kinder unter 16 Jahren melden sich bitte nur mit Zustimmung der Eltern an. Ohne Anmeldung kannst du alles uneingeschränkt nutzen.',
-            'Ancak Ayarlar’da kendin “Google ile giriş yap”a dokunursan site Google’ın giriş hizmetini (accounts.google.com) yükler ve öğrenme durumunu – dışa aktarma dosyasındaki verilerin aynısını, yani kendi metinlerini de – kendi Google Drive’ındaki gizli bir uygulama klasörüne dosya olarak kaydeder. Uygulama bunun için yalnızca “drive.appdata” iznini alır: Sadece bu klasörü görür; diğer dosyalarını, e-postalarını ya da kişilerini göremez. E-posta adresin, neye bağlı olduğunu gösterebilmek için yalnızca cihazında saklanır. Bizim bir sunucumuz yok ve bu verilere erişimimiz yok; veriler Google (Google Ireland Ltd. ya da Google LLC, ABD) tarafından, onun gizlilik politikasına göre işlenir. Hukuki dayanak senin açık rızandır (AB Genel Veri Koruma Tüzüğü GDPR, md. 6/1-a); onayını istediğin zaman geri alabilirsin: “Çıkış yap ve Google’daki verileri sil” kopyayı ve erişimi kaldırır. 16 yaşından küçükler lütfen yalnızca anne ya da babasının onayıyla giriş yapsın. Giriş yapmadan da her şeyi sınırsız kullanabilirsin.')) +
-          ' ' + ext('https://policies.google.com/privacy', L('Datenschutzerklärung von Google', 'Google gizlilik politikası')) + '</p>' : '') +
         '<h3>' + esc(L('Was es hier nicht gibt', 'Burada olmayanlar')) + '</h3><p>' +
-          esc((DT.gdrive && DT.gdrive.configured()) ? L('Keine Cookies, keine Analyse- oder Tracking-Dienste, keine Werbung, keine Pflicht-Anmeldung, keine externen Schriftarten. Skripte von fremden Servern nur, wenn du freiwillig die Google-Synchronisierung nutzt.',
-            'Çerez yok, analiz ya da takip hizmeti yok, reklam yok, zorunlu üyelik yok, dış yazı tipi yok. Başka sunuculardan betik yalnızca isteğe bağlı Google eşitlemesini kullanırsan yüklenir.') : L('Keine Cookies, keine Analyse- oder Tracking-Dienste, keine Werbung, keine Anmeldung, keine externen Schriftarten oder Skripte von fremden Servern.',
+          esc(L('Keine Cookies, keine Analyse- oder Tracking-Dienste, keine Werbung, keine Anmeldung, keine externen Schriftarten oder Skripte von fremden Servern.',
             'Çerez yok, analiz ya da takip hizmeti yok, reklam yok, üyelik yok, başka sunuculardan yazı tipi ya da betik yüklenmiyor.')) + '</p>' +
         '<h3>' + esc(L('Deine Rechte', 'Hakların')) + '</h3><p>' +
           esc(L('Da wir selbst nichts auf Servern speichern, kannst du alle Daten jederzeit selbst einsehen (Export) und löschen. Für die Daten bei GitHub gilt deren Datenschutzerklärung. Du hast außerdem das Recht, dich bei einer Datenschutz-Aufsichtsbehörde zu beschweren.',
@@ -3089,23 +3065,17 @@
       case 'switch-profile': db.active = el.getAttribute('data-id'); save(); player = null; render(); break;
       case 'delete-profile': {
         var pid = el.getAttribute('data-id'), pn = db.profiles[pid].name || '—';
-        if (armed(el, t('confirmDelete', { n: pn }))) { backupNow(); placeDropFor(pid); delete db.profiles[pid]; if (db.active === pid) db.active = Object.keys(db.profiles)[0]; var scf = syncCfg(); if (scf && scf.pid === pid) { GD.signOut(); syncSetCfg(null); } save(); render(); }
+        if (armed(el, t('confirmDelete', { n: pn }))) { backupNow(); placeDropFor(pid); delete db.profiles[pid]; if (db.active === pid) db.active = Object.keys(db.profiles)[0]; save(); render(); }
         break;
       }
       case 'export': doExport(); break;
-      case 'transfer-make': makeTransfer(); break;
+      case 'transfer-make': makeTransfer(el.getAttribute('data-out')); break;
       case 'transfer-back': makeTransfer('transfer-out-back'); break;
       case 'transfer-done-close': transferDone = null; render(); break;
       case 'transfer-copy': copyTransfer(); break;
       case 'transfer-share': shareTransfer(); break;
       case 'transfer-check': checkPastedTransfer(); break;
       case 'transfer-merge': applyTransfer(); break;
-      case 'sync-link': syncLink(); break;
-      case 'sync-now': syncState.err = ''; syncRun(true); break;
-      case 'sync-confirm': syncState.confirm = null; syncRun(true, true); break;
-      case 'sync-cancel': syncState.confirm = null; syncUnlink(false); break;
-      case 'sync-out': syncUnlink(false); break;
-      case 'sync-wipe': if (armed(el, t('syncDeleteAsk'))) syncUnlink(true); break;
       case 'transfer-cancel': pendingTransfer = null; render(); break;
       case 'voice-gender': if (!el.disabled) {
         db.voiceGender = el.getAttribute('data-v'); db.voices = db.voices || {}; delete db.voices[course().tts]; save(); render();
@@ -3145,7 +3115,8 @@
           backupNow(); var pr3 = ensureProfile(prof()), cr = courseId();
           pr3.prog[cr] = {}; if (pr3.srs) pr3.srs[cr] = {};
           if (!pr3.resets || typeof pr3.resets !== 'object') pr3.resets = {};
-          pr3.resets[cr] = Date.now();   // damit Zusammenführen (Sync, Link, Datei) den alten Stand nicht zurückholt if (pr3.skip) pr3.skip[cr] = {}; if (pr3.place) delete pr3.place[cr]; placeDropFor(db.active, cr);
+          pr3.resets[cr] = Date.now();   // damit Zusammenführen (Link, Datei) den alten Stand nicht zurückholt
+          if (pr3.skip) pr3.skip[cr] = {}; if (pr3.place) delete pr3.place[cr]; placeDropFor(db.active, cr);
           if (wipeT) DT.writes.removeCourse(pr3, cr); else DT.writes.archiveCourse(pr3, cr, Date.now());
           save(); player = null; wst = null; render();
         }
@@ -3411,18 +3382,18 @@
   }
   function transferCardHtml() {
     function steps(pre) { var o = '<ol class="guide-steps">'; for (var i = 1; i <= 4; i++) o += '<li>' + esc(t(pre + i)) + '</li>'; return o + '</ol>'; }
-    return '<div class="card section" id="transfer-card"><h2>🔄 ' + esc(t('transferTitle')) + '</h2>' +
-      '<ol class="guide-steps"><li>' + esc(t('transferSteps1')) + '</li><li>' + esc(t('transferSteps2')) + '</li><li>' + esc(t('transferSteps3')) + '</li></ol>' +
-      (DT.writes.size(prof()) ? '<p class="small">✍️ ' + esc(t('transferHasTexts')) + '</p>' : '') +
-      '<div class="btn-row"><button class="btn primary" data-act="transfer-make">' + esc(t('transferMake')) + '</button></div>' +
+    return '<div class="card section" id="transfer-card"><h2>📱⇄💻 ' + esc(t('transferTitle')) + '</h2><p>' + esc(t('transferEasy')) + '</p>' +
+      '<div class="btn-row"><button class="btn primary big" data-act="transfer-make">' + esc(t('transferMake')) + '</button></div>' +
       '<div id="transfer-out" aria-live="polite"></div>' +
-      '<details class="guide"><summary class="btn small">' + esc(t('transferMoreHelp')) + '</summary><p class="muted small">' + esc(t('transferIntro')) + '</p>' +
+      '<ol class="guide-steps big-steps"><li>' + esc(t('transferSteps1')) + '</li><li>' + esc(t('transferSteps2')) + '</li></ol>' +
+      (DT.writes.size(prof()) ? '<p class="small">✍️ ' + esc(t('transferHasTexts')) + '</p>' : '') +
+      '<details class="guide"><summary class="btn small">' + esc(t('transferHelp')) + '</summary><p class="muted small">' + esc(t('transferIntro')) + '</p>' +
         '<h3>' + esc(t('guideToPc')) + '</h3>' + steps('guidePc') + '<h3>' + esc(t('guideToPhone')) + '</h3>' + steps('guideLap') +
-        '<p class="muted small">' + esc(t('guideNote')) + '</p><p class="muted small">' + esc(t('guideFile')) + '</p></details>' +
-      '<h3>' + esc(t('transferPaste')) + '</h3>' +
-      '<textarea class="input" id="transfer-in" rows="3" spellcheck="false" autocomplete="off" aria-label="' + esc(t('transferPaste')) + '" placeholder="' + esc(t('transferPastePh')) + '"></textarea>' +
-      '<div class="btn-row"><button class="btn" data-act="transfer-check">' + esc(t('transferCheck')) + '</button></div>' +
-      '<p class="muted small">' + esc(t('transferPrivacy')) + '</p></div>';
+        '<p class="muted small">' + esc(t('guideNote')) + '</p><p class="muted small">' + esc(t('guideFile')) + '</p>' +
+        '<h3>' + esc(t('transferPaste')) + '</h3>' +
+        '<textarea class="input" id="transfer-in" rows="3" spellcheck="false" autocomplete="off" aria-label="' + esc(t('transferPaste')) + '" placeholder="' + esc(t('transferPastePh')) + '"></textarea>' +
+        '<div class="btn-row"><button class="btn" data-act="transfer-check">' + esc(t('transferCheck')) + '</button></div>' +
+        '<p class="muted small">' + esc(t('transferPrivacy')) + '</p></details></div>';
   }
   function transferBase() { return location.href.replace(/#.*$/, ''); }
   function makeTransfer(outId) {
@@ -3430,23 +3401,23 @@
     DT.storage.packTransfer(prof(), APP_VERSION).then(function (code) {
       var link = transferBase() + '#/transfer/' + code, body = t('transferMailBody') + '\n\n' + link;
       var mail = 'mailto:?subject=' + encodeURIComponent(t('transferMailSubject')) + '&body=' + encodeURIComponent(body);
+      var touch = window.matchMedia && matchMedia('(pointer: coarse)').matches && typeof navigator.share === 'function';
       if (!out || !out.isConnected) return;
-      out.innerHTML = '<textarea class="input" id="transfer-link" rows="3" readonly aria-label="' + esc(t('transferMake')) + '"></textarea><div class="btn-row">' +
+      out.innerHTML = '<p class="next-step" role="status">' + esc(t(touch ? 'transferNextPhone' : 'transferNextPc')) + '</p><textarea class="input" id="transfer-link" rows="3" readonly aria-label="' + esc(t('transferMake')) + '"></textarea><div class="btn-row">' +
         (typeof navigator.share === 'function' ? '<button class="btn" data-act="transfer-share">' + esc(t('transferShare')) + '</button>' : '') +
         '<button class="btn" data-act="transfer-copy">' + esc(t('transferCopy')) + '</button>' +
         (mail.length <= 1900 ? '<a class="btn" href="' + esc(mail) + '">' + esc(t('transferMail')) + '</a>' : '') + '</div>' +
         (mail.length <= 1900 ? '' : '<p class="muted small">' + esc(t('transferMailLong')) + '</p>');
       var ta = out.querySelector('#transfer-link'); ta.value = link; ta.setAttribute('data-body', body);
       // direkt weiter: Handy → Teilen-Fenster, PC → Link kopieren (Kasten und Knöpfe bleiben als Ausweg sichtbar)
-      var touch = window.matchMedia && matchMedia('(pointer: coarse)').matches;
-      if (touch && typeof navigator.share === 'function') shareTransfer();
+      if (touch) shareTransfer();
       else copyTransfer(true);
     }, function () { toast(t('importFail')); });
   }
   function transferLinkBox() { return document.getElementById('transfer-link'); }
   function copyTransfer(auto) {
     var box = transferLinkBox(); if (!box) return;
-    var done = function () { toast(t(auto ? 'transferLinkCopied' : 'transferCopied')); };
+    var done = function () { if (!auto) toast(t('transferCopied')); };   // automatisch: Hinweis steht schon groß über dem Link
     var fallback = function () { box.focus(); box.select(); try { if (document.execCommand('copy')) done(); } catch (e) { /* Nutzer kopiert von Hand */ } };
     if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(box.value).then(done, fallback); else fallback();
   }
@@ -3478,150 +3449,6 @@
       '<button class="btn" data-act="transfer-done-close">OK</button></div><div id="transfer-out-back" aria-live="polite"></div></div>';
   }
 
-  /* ---------- Optional: Synchronisieren mit dem eigenen Google-Konto (js/gdrive.js) ----------
-   * Gilt für EIN Profil (sync.pid). Ablauf: Stand aus Google Drive holen → wie eine Importdatei zusammenführen
-   * (importData: pro Eintrag der neuere Stand, Resets, nichts geht verloren) → Ergebnis lokal speichern → hochladen.
-   * Während einer Übung/Schreibaufgabe wird nicht abgeglichen (der Player hält Verweise auf das Profil), sondern danach.
-   * Ohne gültigen Token (neuer Tab, > 1 h) braucht es einen Tipp – Google öffnet dann kurz ein Fenster. */
-  var SYNC_KEY = 'dt-sync', GD = DT.gdrive;
-  var syncState = { busy: false, err: '', confirm: null, timer: 0, dirty: false, deferred: false };
-  function syncCfg() { try { var c = JSON.parse(rawGet(SYNC_KEY) || 'null'); return c && c.pid ? c : null; } catch (e) { return null; } }
-  function syncSetCfg(c) { if (c) rawSet(SYNC_KEY, JSON.stringify(c)); else { try { localStorage.removeItem(SYNC_KEY); } catch (e) { /* egal */ } } }
-  function syncOn() { return !!(GD && GD.configured()); }
-  function syncMine() { var c = syncCfg(); return !!(c && syncOn() && c.pid === db.active && db.profiles[c.pid]); }
-  function syncBlocked() {   // Übung/Schreiben offen → später
-    var r = parseHash();
-    return !!(player || wst || r.page === 'write' || r.page === 'placement');
-  }
-  function syncMsg(e) {
-    var m = e && e.message || '';
-    return m === 'newer' ? 'syncNewer' : (/denied|popup|access_denied|popup_closed/.test(m) ? 'syncDenied' : 'syncFail');
-  }
-  function syncRefreshUi() {
-    var r = parseHash();
-    if (r.page === 'settings') { render(); return; }
-    var b = document.getElementById('sync-ico'); if (b) b.outerHTML = syncIconHtml();
-  }
-  /** Ein Abgleich. interactive = aus einem Klick (darf Google-Fenster öffnen). Bis zum ersten erfolgreichen Abgleich
-   *  (cfg.ok) wird gefragt, bevor ein vorhandener Cloud-Stand in ein Profil mit eigenen Daten gemischt wird –
-   *  außer force (Klick auf „Zusammenführen“). */
-  function syncRun(interactive, force) {
-    var c = syncCfg();
-    if (!c || !syncMine() || syncState.busy || newerData || readOnly) return Promise.resolve(false);
-    if (syncBlocked()) { syncState.deferred = true; return Promise.resolve(false); }
-    if (!GD.hasToken()) {
-      if (!interactive) return Promise.resolve(false);
-      syncState.busy = true; syncRefreshUi();
-      return GD.signIn(c.email).then(function () { syncState.busy = false; return syncRun(false, force); },
-        function (e) { syncState.busy = false; syncState.err = syncMsg(e); syncRefreshUi(); toast(t(syncState.err)); return false; });
-    }
-    syncState.busy = true; syncState.err = ''; syncState.dirty = false; syncRefreshUi();
-    var pid = c.pid;
-    return GD.download().then(function (remote) {
-      if (syncCfg() === null || db.active !== pid || !db.profiles[pid]) throw new Error('gone');
-      if (syncBlocked()) { syncState.deferred = true; throw new Error('later'); }
-      var cur = db.profiles[pid], merged = cur;
-      if (remote && remote.data) {
-        var r = DT.storage.importData(cur, remote.data, today(), todayKey());
-        if (!r.ok) throw new Error(r.error === 'newer' ? 'newer' : 'format');
-        merged = r.profile;
-        var changed = JSON.stringify(merged) !== JSON.stringify(cur);
-        if (changed && !c.ok && !force && countEntries(cur) > 0) {   // erstes Verbinden, beide Seiten haben Daten → fragen
-          syncState.confirm = { pid: pid, n: countEntries(remote.data.profile) };
-          throw new Error('confirm');
-        }
-        if (changed) {
-          backupNow(); db.profiles[pid] = merged;
-          if (!save()) { db.profiles[pid] = cur; save(); throw new Error('save'); }
-        }
-      }
-      var out = DT.storage.exportData(merged, APP_VERSION), same = remote && remote.data && remote.data.profile &&
-        JSON.stringify(remote.data.profile) === JSON.stringify(out.profile);
-      return (same ? Promise.resolve(remote.id) : GD.upload(remote && remote.id, out)).then(function (id) {
-        var c2 = syncCfg(); if (c2 && c2.pid === pid) { c2.last = Date.now(); c2.ok = true; syncSetCfg(c2); }
-        syncState.busy = false; syncState.confirm = null;
-        if (interactive) toast(t('syncDone'));
-        if (merged !== cur && !syncBlocked()) render(); else syncRefreshUi();
-        return true;
-      });
-    }).catch(function (e) {
-      syncState.busy = false;
-      var m = e && e.message;
-      if (m === 'confirm' || m === 'later' || m === 'gone') { syncRefreshUi(); return false; }
-      if (m === 'auth' && interactive) return syncRun(true, force);   // Token abgelaufen → einmal neu anmelden
-      syncState.err = syncMsg(e); syncRefreshUi();
-      if (interactive) toast(t(syncState.err));
-      return false;
-    });
-  }
-  /** Nach jedem Speichern: in 20 s abgleichen (sammelt viele Antworten zu einem Upload). */
-  function syncSoon() {
-    if (!syncMine() || !GD.hasToken()) return;
-    syncState.dirty = true; clearTimeout(syncState.timer);
-    syncState.timer = setTimeout(function () { syncRun(false); }, 20000);
-  }
-  function syncLink() {   // „Mit Google anmelden“ (Klick)
-    syncState.busy = true; syncState.err = ''; render();
-    GD.signIn(null, true).then(function () {
-      return GD.whoAmI().catch(function () { return {}; });
-    }).then(function (u) {
-      syncSetCfg({ pid: db.active, email: u.emailAddress || '', name: u.displayName || '', last: 0 });
-      syncState.busy = false;
-      return syncRun(false);
-    }).catch(function (e) { syncState.busy = false; syncState.err = syncMsg(e); render(); toast(t(syncState.err)); });
-  }
-  function syncUnlink(wipe) {
-    clearTimeout(syncState.timer);
-    var done = function () { GD.signOut(); syncSetCfg(null); syncState = { busy: false, err: '', confirm: null, timer: 0, dirty: false, deferred: false }; toast(t(wipe ? 'syncDeleted' : 'syncSignedOut')); render(); };
-    if (!wipe) { done(); return; }
-    var c = syncCfg();
-    (GD.hasToken() ? Promise.resolve() : GD.signIn(c && c.email)).then(function () { return GD.removeAll(); })
-      .then(done, function (e) { syncState.err = syncMsg(e); toast(t(syncState.err)); render(); });
-  }
-  function syncDateText(ms) {
-    if (!ms) return t('syncNever');
-    try { return t('syncLast', { d: new Date(ms).toLocaleString(uiLang() === 'de' ? 'de-DE' : 'tr-TR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) }); } catch (e) { return ''; }
-  }
-  function syncIconHtml() {
-    if (!syncMine()) return '<span id="sync-ico" hidden></span>';
-    var need = !GD.hasToken(), lab = t('syncIconTitle');
-    return '<button id="sync-ico" class="icon-btn sync-ico' + (syncState.busy ? ' busy' : '') + (syncState.err ? ' err' : (need ? ' need' : '')) + '" data-act="sync-now" title="' + esc(lab) + '" aria-label="' + esc(lab) + '">' +
-      (syncState.busy ? '⏳' : (syncState.err ? '⚠️' : '☁️')) + '</button>';
-  }
-  function syncCardHtml() {
-    if (!syncOn()) return '';
-    var c = syncCfg(), h = '<div class="card section" id="sync-card"><h2>☁️ ' + esc(t('syncTitle')) + '</h2>';
-    if (!c) {
-      return h + '<p class="muted small">' + esc(t('syncIntro')) + '</p><div class="btn-row"><button class="btn primary" data-act="sync-link"' + (syncState.busy ? ' disabled' : '') + '>' +
-        esc(t('syncSignIn')) + '</button></div><p class="muted small">' + esc(t('syncPrivacy')) + '</p></div>';
-    }
-    if (!db.profiles[c.pid]) { syncSetCfg(null); return syncCardHtml(); }
-    h += '<p>' + esc(t('syncLinked', { e: c.email || 'Google' })) + '</p>';
-    if (c.pid !== db.active) h += '<p class="muted small">' + esc(t('syncOtherProfile', { n: db.profiles[c.pid].name || '—' })) + '</p>';
-    else if (syncState.confirm && syncState.confirm.pid === c.pid) {
-      h += '<div class="save-banner info" role="status">' + esc(t('syncFound', { n: syncState.confirm.n, p: prof().name || '—' })) + '<div class="btn-row">' +
-        '<button class="btn primary" data-act="sync-confirm">' + esc(t('transferMerge')) + '</button><button class="btn" data-act="sync-cancel">' + esc(t('transferCancel')) + '</button></div></div>';
-    } else {
-      h += '<p class="muted small" aria-live="polite">' + esc(syncState.busy ? t('syncBusy') : (syncState.err ? t(syncState.err) : (GD.hasToken() ? syncDateText(c.last) : syncDateText(c.last) + ' ' + t('syncNeedTap')))) + '</p>' +
-        '<div class="btn-row"><button class="btn primary" data-act="sync-now"' + (syncState.busy ? ' disabled' : '') + '>' + esc(t('syncNow')) + '</button></div>';
-    }
-    return h + '<div class="btn-row"><button class="btn small" data-act="sync-out">' + esc(t('syncSignOut')) + '</button>' +
-      '<button class="btn small danger" data-act="sync-wipe">' + esc(t('syncDelete')) + '</button></div><p class="muted small">' + esc(t('syncPrivacy')) + '</p></div>';
-  }
-  if (GD) {
-    document.addEventListener('visibilitychange', function () {
-      if (!syncMine() || !GD.hasToken()) return;
-      var c = syncCfg();
-      if (document.visibilityState === 'hidden') { if (syncState.dirty) { clearTimeout(syncState.timer); syncRun(false); } }
-      else if (!c.last || Date.now() - c.last > 60000) syncRun(false);
-    });
-    window.addEventListener('hashchange', function () { if (syncState.deferred && !syncBlocked()) { syncState.deferred = false; syncRun(false); } });
-  }
-
   loadAudioManifest();
   render();
-  setTimeout(function () {   // Google-Sync: mit gültigem Token aus diesem Tab sofort, sonst Google-Skript vorladen (Tipp öffnet dann schneller)
-    if (!syncMine()) return;
-    if (GD.hasToken()) syncRun(false); else GD.preload();
-  }, 1500);
 })();

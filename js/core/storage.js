@@ -8,7 +8,7 @@
  *   2 → 3  pro Profil: srs, skip, place, badges, daily (Startwert aus Zeitstempeln), offene Fehler → SRS
  *   3 → 4  pro Profil: leeres Feld writes = { de:{}, tr:{} } für eigene Texte der Schreibaufgaben (ADR-13), rein additiv
  *   (ohne Schema-Wechsel) optionales Feld resets = { de: ms, tr: ms }: Zeitpunkt „Kurs zurücksetzen“. Fehlt es, gab es
- *          keinen Reset – darum braucht es keinen Migrationsschritt. Beim Zusammenführen (Datei, Link, Google-Sync) gilt
+ *          keinen Reset – darum braucht es keinen Migrationsschritt. Beim Zusammenführen (Datei, Link) gilt
  *          der spätere Reset beider Seiten, und Einträge des Kurses von VOR dem Reset werden verworfen – sonst holte ein
  *          anderes Gerät den zurückgesetzten Fortschritt sofort wieder zurück (applyResets).
  */
