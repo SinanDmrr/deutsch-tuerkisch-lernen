@@ -9,7 +9,7 @@
   var LEGACY_KEYS = ['kopru.v1'];    // frühere Schlüssel, werden einmalig übernommen
   var DT = window.DT;
   var SCHEMA = DT.storage.SCHEMA;    // Version des Speicherformats (Migrationen nur in js/core/storage.js)
-  var APP_VERSION = '2026-12-10.7';  // bei jedem Release erhöhen (auch in index.html ?v=…)
+  var APP_VERSION = '2026-12-10.8';  // bei jedem Release erhöhen (auch in index.html ?v=…)
   var LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
   var app = document.getElementById('app');
 
@@ -176,14 +176,14 @@
     qrBackBtn: ['Per QR-Code zurückschicken', 'QR kodla geri gönder'],
     qrSendTitle: ['QR-Code für dein anderes Gerät', 'Diğer cihazın için QR kod'],
     qrSend1: ['Öffne diese Seite auf dem anderen Gerät und tippe dort auf „📷 QR-Code scannen“.', 'Diğer cihazda bu siteyi aç ve orada “📷 QR kodu tara”ya dokun.'],
-    qrSend2: ['Halte die Kamera auf diesen Code, bis „Fertig“ erscheint. Wechseln die Codes, einfach weiter draufhalten.', '“Tamam” görünene kadar kamerayı bu koda tut. Kodlar değişiyorsa tutmaya devam et.'],
-    qrPart: ['Teil {i} von {n} – die Codes wechseln automatisch.', 'Parça {i} / {n} – kodlar kendiliğinden değişir.'],
-    qrSingle: ['Tipp: Diesen Code kann auch die normale Kamera-App des Handys lesen.', 'İpucu: Bu kodu telefonun normal kamera uygulaması da okuyabilir.'],
+    qrSend2: ['Halte die Kamera auf diesen Code – fertig. Es geht auch mit der normalen Kamera-App des Handys.', 'Kamerayı bu koda tut – bu kadar. Telefonun normal kamera uygulamasıyla da olur.'],
+    qrNext: ['Nächster Code ▶', 'Sonraki kod ▶'],
+    qrPart: ['Dein Fortschritt ist groß, darum gibt es mehrere Codes. Das ist Code {i} von {n}: Halte die Kamera darauf, bis dort „gelesen“ steht, und tippe dann auf „Nächster Code“.', 'İlerlemen büyük olduğu için birden fazla kod var. Bu, {n} kodun {i}. kodu: Orada “okundu” yazana kadar kamerayı tut, sonra “Sonraki kod”a dokun.'],
     qrDone: ['Fertig', 'Tamam'],
     qrScanTitle: ['QR-Code scannen', 'QR kodu tara'],
     qrScanHow: ['Tippe auf dem anderen Gerät auf „🔳 QR-Code zeigen“ und halte diese Kamera darauf.', 'Diğer cihazda “🔳 QR kodu göster”e dokun ve bu kamerayı ona tut.'],
     qrScanWait: ['Suche QR-Code … Erlaube den Kamerazugriff, falls gefragt.', 'QR kod aranıyor … Sorulursa kamera iznini ver.'],
-    qrScanGot: ['{i} von {n} Teilen gelesen – weiter draufhalten …', '{n} parçanın {i} tanesi okundu – tutmaya devam et …'],
+    qrScanGot: ['✔ Code {i} von {n} gelesen. Tippe auf dem anderen Gerät auf „Nächster Code“.', '✔ {n} kodun {i} tanesi okundu. Diğer cihazda “Sonraki kod”a dokun.'],
     qrScanDone: ['✔ Alles gelesen!', '✔ Hepsi okundu!'],
     qrNoCamera: ['Die Kamera lässt sich hier nicht öffnen. Erlaube den Kamerazugriff in den Browser-Einstellungen oder nutze den Link.', 'Kamera burada açılamıyor. Tarayıcı ayarlarında kamera iznini ver ya da bağlantıyı kullan.'],
     transferHelp: ['Hilfe und weitere Wege', 'Yardım ve başka yollar'],
@@ -3101,6 +3101,7 @@
         break;
       }
       case 'export': doExport(); break;
+      case 'qr-next': qrSendNext(); break;
       case 'goto-transfer': { var tc = document.getElementById('transfer-card'); if (tc) { tc.scrollIntoView({ behavior: 'smooth', block: 'start' }); var tb = tc.querySelector('button'); if (tb) try { tb.focus({ preventScroll: true }); } catch (e) { /* egal */ } } break; }
       case 'transfer-make': makeTransfer(el.getAttribute('data-out')); break;
       case 'transfer-back': makeTransfer('transfer-out-back'); break;
@@ -3494,11 +3495,11 @@
    *   Teile: „DTQ1:<Sitzung>:<Nr>:<Anzahl>:<Text>“. Läuft in Schleife, bis das andere Gerät alle Teile hat.
    * Empfangen (#/scan): Kamera, jedes Bild prüfen (BarcodeDetector, sonst js/vendor/jsqr.js nachladen), Teile sammeln,
    *   dann wie ein geöffneter Link übernehmen (receiveTransfer → bei einem Profil automatisch zusammenführen). */
-  var QR_CHUNK = 260, QR_MS = 400;
-  var qrRun = null;   // { timer, stream, loop, parts, sid, n }
+  var QR_SINGLE = 2300, QR_CHUNK = 2000;   // bis 2300 Zeichen ein einziger Code (der normale Link); sonst wenige große Teile
+  var qrRun = null;   // { loop, stream, parts, sid, n } bzw. beim Zeigen { svgs, k }
   function qrStop() {
     if (!qrRun) return;
-    clearInterval(qrRun.timer); clearTimeout(qrRun.loop);
+    clearTimeout(qrRun.loop);
     if (qrRun.stream) qrRun.stream.getTracks().forEach(function (tr) { try { tr.stop(); } catch (e) { /* egal */ } });
     qrRun = null;
   }
@@ -3506,31 +3507,33 @@
     return '<h1>🔳 ' + esc(t('qrSendTitle')) + '</h1><div class="card section qr-card">' +
       '<ol class="guide-steps big-steps"><li>' + esc(t('qrSend1')) + '</li><li>' + esc(t('qrSend2')) + '</li></ol>' +
       '<div id="qr-box" class="qr-box" aria-live="off"><p class="muted">…</p></div>' +
-      '<p id="qr-info" class="muted small" aria-live="polite"></p>' +
-      '<div class="btn-row"><a class="btn primary big" href="#/settings">' + esc(t('qrDone')) + '</a></div></div>';
+      '<p id="qr-info" class="next-step" role="status" hidden></p>' +
+      '<div class="btn-row"><button class="btn primary big" id="qr-next" data-act="qr-next" hidden>' + esc(t('qrNext')) + '</button>' +
+      '<a class="btn big" href="#/settings">' + esc(t('qrDone')) + '</a></div></div>';
+  }
+  function qrSendShow() {
+    var run = qrRun, box = document.getElementById('qr-box'), info = document.getElementById('qr-info');
+    if (!run || !run.svgs || !box) return;
+    box.innerHTML = run.svgs[run.k];
+    if (info && run.svgs.length > 1) { info.hidden = false; info.textContent = t('qrPart', { i: run.k + 1, n: run.svgs.length }); }
   }
   function qrSendStart() {
     var box = document.getElementById('qr-box'); if (!box) return;
-    var run = qrRun = { timer: 0 };
+    var run = qrRun = { k: 0 };
     DT.storage.packTransfer(prof(), APP_VERSION).then(function (code) {
       if (qrRun !== run || !box.isConnected) return;
-      var link = transferBase() + '#/transfer/' + code, frames = [], info = document.getElementById('qr-info');
-      if (link.length <= QR_CHUNK + 40) frames = [link];   // ein Code: auch mit der normalen Kamera-App lesbar
+      var link = transferBase() + '#/transfer/' + code, frames = [];
+      if (link.length <= QR_SINGLE) frames = [link];   // EIN fester Code – liest auch die normale Kamera-App des Handys
       else {
         var sid = Math.random().toString(36).slice(2, 6), n = Math.ceil(code.length / QR_CHUNK);
         for (var i = 0; i < n; i++) frames.push('DTQ1:' + sid + ':' + (i + 1) + ':' + n + ':' + code.slice(i * QR_CHUNK, (i + 1) * QR_CHUNK));
       }
-      var svgs = frames.map(function (f) { return DT.qr.svg(f, { label: t('qrSendTitle') }); }), k = 0;
-      var show = function () {
-        if (qrRun !== run || !box.isConnected) { clearInterval(run.timer); return; }
-        box.innerHTML = svgs[k];
-        if (info) info.textContent = frames.length > 1 ? t('qrPart', { i: k + 1, n: frames.length }) : t('qrSingle');
-        k = (k + 1) % svgs.length;
-      };
-      show();
-      if (frames.length > 1) run.timer = setInterval(show, QR_MS);
+      run.svgs = frames.map(function (f) { return DT.qr.svg(f, { label: t('qrSendTitle') }); });
+      var nb = document.getElementById('qr-next'); if (nb) nb.hidden = run.svgs.length < 2;
+      qrSendShow();
     }, function () { box.innerHTML = '<p>' + esc(t('importFail')) + '</p>'; });
   }
+  function qrSendNext() { if (qrRun && qrRun.svgs) { qrRun.k = (qrRun.k + 1) % qrRun.svgs.length; qrSendShow(); } }
 
   function viewQrScan() {
     return '<h1>📷 ' + esc(t('qrScanTitle')) + '</h1><div class="card section qr-card">' +
@@ -3603,7 +3606,7 @@
         }, next);
         return;
       }
-      var sc = Math.min(1, 800 / Math.max(video.videoWidth, video.videoHeight));
+      var sc = Math.min(1, 1280 / Math.max(video.videoWidth, video.videoHeight));
       canvas.width = Math.round(video.videoWidth * sc); canvas.height = Math.round(video.videoHeight * sc);
       ctx2.drawImage(video, 0, 0, canvas.width, canvas.height);
       var img = ctx2.getImageData(0, 0, canvas.width, canvas.height), r = null;

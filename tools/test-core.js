@@ -1769,12 +1769,12 @@ test('loader: Einstufung lädt alle freigegebenen Niveaus (ADR-17)', () => {
 });
 
 /* ================= QR-Code (js/qr.js) ↔ Leser (js/vendor/jsqr.js) ================= */
-test('QR: erzeugte Codes werden vom Leser wieder erkannt (Version 1–15, ein/mehrere Blöcke)', () => {
+test('QR: erzeugte Codes werden vom Leser wieder erkannt (Version 1–40, Stufe M/L, ein/mehrere Blöcke)', () => {
   const qctx = { window: {}, TextEncoder }; vm.createContext(qctx);
   vm.runInContext(fs.readFileSync(path.join(root, 'js', 'qr.js'), 'utf8'), qctx, { filename: 'js/qr.js' });
   const jsQR = require(path.join(root, 'js', 'vendor', 'jsqr.js'));
   const base = 'DTQ1:ab12:3:14:dt1.', alpha = 'AZaz09_-xYqP';
-  [1, 15, 40, 90, 150, 220, 260, 300, 340].forEach(len => {
+  [1, 15, 40, 90, 150, 220, 260, 300, 340, 400, 600, 900, 1300, 1800, 2300, 2800, 2900].forEach(len => {
     let txt = base; for (let i = 0; txt.length < base.length + len; i++) txt += alpha[(i * 7) % alpha.length];
     const q = qctx.window.DT.qr.matrix(txt), sc = 3, b = 4, W = (q.size + 2 * b) * sc, px = new Uint8ClampedArray(W * W * 4).fill(255);
     for (let y = 0; y < q.size; y++) for (let x = 0; x < q.size; x++) if (q.get(x, y))
@@ -1783,7 +1783,7 @@ test('QR: erzeugte Codes werden vom Leser wieder erkannt (Version 1–15, ein/me
     ok(r && r.data === txt, 'Länge ' + txt.length + ' (Version ' + (q.size - 17) / 4 + ') gelesen');
   });
   ok(/^<svg [^>]*viewBox="0 0 \d+ \d+"/.test(qctx.window.DT.qr.svg('x')), 'SVG-Ausgabe');
-  let tooLong = false; try { qctx.window.DT.qr.matrix('x'.repeat(500)); } catch (e) { tooLong = e.message === 'qr-too-long'; }
+  let tooLong = false; try { qctx.window.DT.qr.matrix('x'.repeat(3000)); } catch (e) { tooLong = e.message === 'qr-too-long'; }
   ok(tooLong, 'zu lang → Fehler statt kaputtem Code');
 });
 

@@ -1,23 +1,30 @@
-/* Deutsch ⇄ Türkçe – kleiner QR-Code-Erzeuger (eigene Umsetzung nach ISO/IEC 18004, nur Byte-Modus, Stufe M,
- * Versionen 1–15). Reicht für Links bis ca. 400 Zeichen. Ausgabe: SVG-Text (skaliert verlustfrei, hell/dunkel egal,
+/* Deutsch ⇄ Türkçe – kleiner QR-Code-Erzeuger (eigene Umsetzung nach ISO/IEC 18004, nur Byte-Modus, Versionen 1–40,
+ * bis Version 15 Stufe M, darüber Stufe L). Reicht für Links bis ca. 2900 Zeichen. Ausgabe: SVG-Text (skaliert verlustfrei, hell/dunkel egal,
  * weil der Code immer schwarz auf weiß mit Ruhezone gezeichnet wird).
  *   DT.qr.svg('https://…', { label: 'QR-Code' })  →  '<svg …>…</svg>'
  *   DT.qr.matrix('…')                              →  { size, get(x, y) }   (für Tests)
  */
 (function (DT) {
   'use strict';
-  // Fehlerkorrektur Stufe M: Korrektur-Codewörter je Block und Zahl der Blöcke (Index = Version)
-  var ECC_PER_BLOCK = [0, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26, 30, 22, 22, 24, 24];
-  var NUM_BLOCKS = [0, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5, 5, 8, 9, 9, 10];
-  var FORMAT_M = 0;   // Bits für Stufe M im Formatfeld (L=1, M=0, Q=3, H=2)
-  var MAX_VER = 15;
+  // Korrektur-Codewörter je Block und Zahl der Blöcke (Index = Version 1–40) für Stufe L und M
+  var ECC = {
+    L: [0, 7, 10, 15, 20, 26, 18, 20, 24, 30, 18, 20, 24, 26, 30, 22, 24, 28, 30, 28, 28, 28, 28, 30, 30, 26, 28, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30],
+    M: [0, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26, 30, 22, 22, 24, 24, 28, 28, 26, 26, 26, 26, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28]
+  };
+  var BLOCKS = {
+    L: [0, 1, 1, 1, 1, 1, 2, 2, 2, 2, 4, 4, 4, 4, 4, 6, 6, 6, 6, 7, 8, 8, 9, 9, 10, 12, 12, 12, 13, 14, 15, 16, 17, 18, 19, 19, 20, 21, 22, 24, 25],
+    M: [0, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5, 5, 8, 9, 9, 10, 10, 11, 13, 14, 16, 17, 17, 18, 20, 21, 23, 25, 26, 28, 29, 31, 33, 35, 37, 38, 40, 43, 45, 47, 49]
+  };
+  var FORMAT = { L: 1, M: 0 };   // Bits für die Stufe im Formatfeld
+  var MAX_VER = 40, M_UP_TO = 15;   // bis Version 15 Stufe M (robuster), darüber Stufe L (passt mehr hinein)
+  var lvl = 'M';
 
   function rawModules(ver) {   // Zahl der Daten-Module (inkl. Rest-Bits)
     var r = (16 * ver + 128) * ver + 64;
     if (ver >= 2) { var na = Math.floor(ver / 7) + 2; r -= (25 * na - 10) * na - 55; if (ver >= 7) r -= 36; }
     return r;
   }
-  function dataCodewords(ver) { return Math.floor(rawModules(ver) / 8) - ECC_PER_BLOCK[ver] * NUM_BLOCKS[ver]; }
+  function dataCodewords(ver, L) { L = L || lvl; return Math.floor(rawModules(ver) / 8) - ECC[L][ver] * BLOCKS[L][ver]; }
 
   /* ---- Reed-Solomon über GF(256), Polynom 0x11D ---- */
   function gmul(x, y) {
@@ -47,10 +54,10 @@
 
   /** Text → Codewörter (Daten + Korrektur, verschachtelt) und Version. */
   function encode(text) {
-    var bytes = utf8(text), ver;
+    var bytes = utf8(text), ver, fits = function (v, L) { return 4 + (v <= 9 ? 8 : 16) + bytes.length * 8 <= dataCodewords(v, L) * 8; };
     for (ver = 1; ver <= MAX_VER; ver++) {
-      var cc = ver <= 9 ? 8 : 16;
-      if (4 + cc + bytes.length * 8 <= dataCodewords(ver) * 8) break;
+      if (ver <= M_UP_TO && fits(ver, 'M')) { lvl = 'M'; break; }
+      if (ver > M_UP_TO && fits(ver, 'L')) { lvl = 'L'; break; }
     }
     if (ver > MAX_VER) throw new Error('qr-too-long');
     var bits = [], cap = dataCodewords(ver) * 8;
@@ -61,7 +68,7 @@
     for (var pad = 0xEC; bits.length < cap; pad ^= 0xEC ^ 0x11) put(pad, 8);
     var data = []; for (var i = 0; i < bits.length; i += 8) { var b = 0; for (var k = 0; k < 8; k++) b = (b << 1) | bits[i + k]; data.push(b); }
     // in Blöcke teilen, Korrektur anhängen, verschachteln
-    var nb = NUM_BLOCKS[ver], ecl = ECC_PER_BLOCK[ver], raw = Math.floor(rawModules(ver) / 8);
+    var nb = BLOCKS[lvl][ver], ecl = ECC[lvl][ver], raw = Math.floor(rawModules(ver) / 8);
     var shortN = nb - raw % nb, shortLen = Math.floor(raw / nb), div = rsDivisor(ecl), blocks = [], o = 0;
     for (i = 0; i < nb; i++) {
       var len = shortLen - ecl + (i < shortN ? 0 : 1), d = data.slice(o, o + len); o += len;
@@ -102,7 +109,7 @@
     });
     // Format- (Platzhalter) und Versionsfelder
     function drawFormat(mask) {
-      var data = FORMAT_M << 3 | mask, rem = data;
+      var data = FORMAT[lvl] << 3 | mask, rem = data;
       for (var k = 0; k < 10; k++) rem = (rem << 1) ^ ((rem >>> 9) * 0x537);
       var bits = (data << 10 | rem) ^ 0x5412, bit = function (k) { return ((bits >>> k) & 1) !== 0; };
       for (k = 0; k <= 5; k++) set(8, k, bit(k));
