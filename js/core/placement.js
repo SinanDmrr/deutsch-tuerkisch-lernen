@@ -4,10 +4,14 @@
  * Je Stufe: pro Thema 1–2 Fragen (zwei richtig = Thema sitzt), höchstens MAX_Q Fragen, Stufen-Ende nach
  * 3 nicht beherrschten Themen in Folge. Nächste Stufe nur bei ≥ PASS beherrschten Themen der Stufe
  * (Themen ohne geeignete Aufgaben zählen nicht mit – sie stehen gar nicht erst in run.tops).
+ * Start auf einer höheren Stufe (run.lo > 0): klappt die Startstufe nicht (< PASS), geht es eine Stufe nach
+ * unten, bis eine Stufe sitzt oder A1 erreicht ist. Sitzt eine Stufe, über der schon geprüft wurde, ist der Test fertig.
  *
  *   stages(complete)                  ['A2','A1','x'] → ['A1','A2'] (nur bekannte Niveaus, sortiert, eindeutig)
- *   create(o, ctx)                    o = { pid, cid, stages, now } → Lauf (steht schon auf der ersten Frage)
- *   answer(run, ok, ctx, now)         → { next: Aufgaben-ID|null, stageDone, nextStage, finished }  (verändert run)
+ *   create(o, ctx)                    o = { pid, cid, stages, now, start? } → Lauf (steht schon auf der ersten Frage)
+ *                                     start = Niveau, bei dem der Test beginnt (Selbsteinschätzung, Standard: erste Stufe)
+ *   answer(run, ok, ctx, now)         → { next: Aufgaben-ID|null, stageDone, nextStage, stepDown, finished }  (verändert run)
+ *   assumed(run)                      Niveaus unterhalb der niedrigsten geprüften Stufe (gelten als bekannt, nicht geprüft)
  *   current(run)                      aktuelle Aufgaben-ID oder null
  *   stageRatio(run, si)               Anteil beherrschter Themen der Stufe si (0..1) oder null (Stufe leer)
  *   recommend(run)                    → { level, topicId|null } – erstes nicht beherrschtes Thema der niedrigsten Stufe < PASS
@@ -49,6 +53,7 @@
   }
   // Stufe si betreten; false = Stufe ohne prüfbare Themen
   function enterStage(run, si, ctx) {
+    while (run.tops.length < si) run.tops.push([]);   // übersprungene Stufen: leer, nie Lücken im Array
     run.si = si; run.ti = 0; run.step = 0; run.cur = []; run.streak = 0; run.sAsked = 0;
     run.tops[si] = (ctx.topics(run.stages[si]) || []).filter(function (id) { return (ctx.pool(id) || []).length > 0; });
     return nextTopic(run, ctx);
@@ -60,14 +65,25 @@
     return false;
   }
 
+  // ab Stufe si abwärts die nächste prüfbare Stufe betreten (run.lo folgt); false = keine mehr → fertig
+  function enterDown(run, si, ctx) {
+    for (var i = si; i >= 0; i--) { run.lo = i; if (enterStage(run, i, ctx)) return true; }
+    run.finished = true; run.cur = []; run.step = 0;
+    return false;
+  }
+
   function create(o, ctx) {
     o = o || {};
     var now = o.now || Date.now();
-    var run = { v: V, pid: String(o.pid || ''), cid: String(o.cid || ''), t: now, u: now, stages: stages(o.stages),
+    var st = stages(o.stages), lo = Math.max(0, st.indexOf(String(o.start || '').toUpperCase()));
+    var run = { v: V, pid: String(o.pid || ''), cid: String(o.cid || ''), t: now, u: now, stages: st, lo: lo,
       si: 0, ti: 0, step: 0, cur: [], tops: [], mastered: [], failed: [], streak: 0, asked: 0, sAsked: 0, askedIds: [], finished: false };
-    enterFrom(run, 0, ctx);
+    // Startstufe ohne prüfbare Themen: erst aufwärts, dann abwärts suchen
+    if (!enterFrom(run, lo, ctx) && lo > 0) { run.finished = false; enterDown(run, lo - 1, ctx); }
+    else if (run.si > lo) run.lo = run.si;
     return run;
   }
+  function assumed(run) { return (run.stages || []).slice(0, run.lo || 0); }
 
   function current(run) { return run && !run.finished ? (run.cur[run.step] || null) : null; }
 
@@ -79,7 +95,7 @@
   }
 
   function answer(run, ok, ctx, now) {
-    var res = { next: null, stageDone: false, nextStage: false, finished: false };
+    var res = { next: null, stageDone: false, nextStage: false, stepDown: false, finished: false };
     if (!run || run.finished) { res.finished = true; return res; }
     var exId = current(run);
     run.asked++; run.sAsked++; run.u = now || Date.now();
@@ -91,9 +107,13 @@
     if (run.streak < STREAK && nextTopic(run, ctx)) { res.next = run.cur[0]; return res; }
     // Stufe zu Ende
     res.stageDone = true;
-    var r = stageRatio(run, run.si);
-    if (r != null && r >= PASS && run.si + 1 < run.stages.length && enterFrom(run, run.si + 1, ctx)) {
+    var r = stageRatio(run, run.si), lo = run.lo || 0;
+    var above = run.tops.length > run.si + 1;   // über dieser Stufe wurde schon geprüft (wir kamen von oben)
+    if (r != null && r >= PASS && !above && run.si + 1 < run.stages.length && enterFrom(run, run.si + 1, ctx)) {
       res.nextStage = true; res.next = run.cur[0]; return res;
+    }
+    if (r != null && r < PASS && run.si === lo && lo > 0 && enterDown(run, lo - 1, ctx)) {
+      res.stepDown = true; res.next = run.cur[0]; return res;
     }
     run.finished = true; run.cur = []; run.step = 0; res.finished = true;
     return res;
@@ -115,14 +135,12 @@
     return { level: run.stages[last], topicId: open2 };
   }
 
-  // höchstes geprüftes Niveau = letzte betretene Stufe mit Themen
+  // Niveau = empfohlenes Einstiegsniveau (ohne Start von oben identisch mit der letzten betretenen Stufe)
   function result(run, now) {
-    var lv = run.stages[0] || 'A1';
-    (run.tops || []).forEach(function (t, i) { if (t && t.length) lv = run.stages[i]; });
-    return { t: now || Date.now(), level: lv, mastered: run.mastered.slice(), asked: run.asked };
+    return { t: now || Date.now(), level: recommend(run).level, mastered: run.mastered.slice(), asked: run.asked };
   }
 
-  var FIELDS = ['v', 'pid', 'cid', 't', 'u', 'stages', 'si', 'ti', 'step', 'cur', 'tops', 'mastered', 'failed', 'streak', 'asked', 'sAsked', 'askedIds', 'finished'];
+  var FIELDS = ['v', 'pid', 'cid', 't', 'u', 'stages', 'lo', 'si', 'ti', 'step', 'cur', 'tops', 'mastered', 'failed', 'streak', 'asked', 'sAsked', 'askedIds', 'finished'];
   function serialize(run) {
     var o = {};
     FIELDS.forEach(function (f) { o[f] = run[f]; });
@@ -140,7 +158,9 @@
     if (typeof r.u !== 'number' || typeof r.t !== 'number' || now - r.u > TTL || r.u - now > 864e5) return null;
     if (!isStrArr(r.stages) || r.stages.join() !== stages(chk.stages).join() || r.stages.join() !== stages(r.stages).join()) return null;
     if (!isArr(r.tops) || !r.tops.every(isStrArr) || !r.tops.length || r.tops.length > r.stages.length) return null;
-    if (!isInt(r.si, 0, r.tops.length - 1) || r.tops.length !== r.si + 1) return null;
+    if (r.lo === undefined) r.lo = 0;   // Läufe von vor der Selbsteinschätzung
+    if (!isInt(r.lo, 0, r.stages.length - 1) || !isInt(r.si, r.lo, r.tops.length - 1)) return null;
+    if (r.si !== r.tops.length - 1 && r.si !== r.lo) return null;   // unter der obersten Stufe nur beim Abstieg
     if (!isStrArr(r.mastered) || !isStrArr(r.failed) || !isStrArr(r.askedIds) || !isArr(r.cur) || !isStrArr(r.cur)) return null;
     if (!isInt(r.streak, 0, STREAK) || !isInt(r.asked, 0, MAX_Q * LV.length) || !isInt(r.sAsked, 0, MAX_Q) || typeof r.finished !== 'boolean') return null;
     if (!r.finished && (!isInt(r.ti, 0, r.tops[r.si].length - 1) || !isInt(r.step, 0, r.cur.length - 1) || !r.cur.length || r.cur.length > 2)) return null;
@@ -155,5 +175,5 @@
 
   DT.placement = { V: V, PASS: PASS, MAX_Q: MAX_Q, STREAK: STREAK, TTL: TTL, KEY: 'dt-place-run',
     stages: stages, create: create, answer: answer, current: current, stageRatio: stageRatio,
-    recommend: recommend, result: result, serialize: serialize, parse: parse };
+    recommend: recommend, result: result, assumed: assumed, serialize: serialize, parse: parse };
 })(window.DT = window.DT || {});

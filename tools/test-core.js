@@ -1711,6 +1711,35 @@ test('placement: Empfehlung und Ergebnis (Format von place[cid])', () => {
   const a1 = PLC.create({ pid: 'p', cid: 'tr', stages: ['A1'], now: PNOW }, pctx({ A1: 5 })); pplay(a1, pctx({ A1: 5 }), Array(5).fill(true));
   eq(PLC.result(a1, 1).level, 'A1', 'nur A1 freigegeben → wie bisher level A1');
 });
+test('placement: Start nach Selbsteinschätzung (höhere Stufe, Abstieg bei Misserfolg)', () => {
+  const S = ['A1', 'A2', 'B1', 'B2'], sz = { A1: 8, A2: 8, B1: 8, B2: 8 }, ctx = pctx(sz);
+  const mk = st => PLC.create({ pid: 'p1', cid: 'de', stages: S, now: PNOW, start: st }, ctx);
+  const a = mk('B1');
+  eq([a.lo, a.si, PLC.current(a), a.tops.length], [2, 2, 'de-b1-01.e1', 3], 'beginnt bei B1, darunter leere Stufen');
+  eq(PLC.assumed(a), ['A1', 'A2'], 'A1/A2 gelten als bekannt');
+  let r = pplay(a, ctx, Array(8).fill(true));
+  ok(r.nextStage && a.stages[a.si] === 'B2', 'B1 sitzt → weiter mit B2');
+  pplay(a, ctx, [false, false, false]);
+  ok(a.finished, 'B2 nach 3 offenen fertig');
+  eq(PLC.recommend(a), { level: 'B2', topicId: 'de-b2-01' }, 'Empfehlung B2');
+  eq(PLC.result(a, 1).level, 'B2', 'Ergebnis-Niveau B2');
+  const b = mk('B1');
+  r = pplay(b, ctx, [false, false, false]);
+  ok(r.stepDown && !r.finished && b.stages[b.si] === 'A2' && b.lo === 1, 'B1 klappt nicht → A2');
+  eq(PLC.assumed(b), ['A1'], 'nur noch A1 vorausgesetzt');
+  r = pplay(b, ctx, Array(8).fill(true));
+  ok(r.finished && !r.nextStage, 'A2 sitzt → fertig (B1 schon geprüft, kein zweites Mal)');
+  eq(PLC.recommend(b), { level: 'B1', topicId: 'de-b1-01' }, 'Empfehlung B1, erstes offenes Thema');
+  const c = mk('A2'); pplay(c, ctx, [false, false, false]); pplay(c, ctx, [true, false, false, false]);
+  ok(c.finished && c.lo === 0, 'A2 und A1 schwach → bis A1 hinab, dann fertig');
+  eq(PLC.recommend(c), { level: 'A1', topicId: 'de-a1-02' }, 'Empfehlung A1');
+  const back = PLC.parse(PLC.serialize(b), pchk({ stages: S }));
+  eq(canon(back), canon(b), 'Rundreise mit lo');
+  const mid = mk('B1'); pplay(mid, ctx, [false, false, false]); pplay(mid, ctx, [true]);
+  const m2 = PLC.parse(PLC.serialize(mid), pchk({ stages: S }));
+  ok(m2 && m2.si === 1 && m2.tops.length === 3, 'Zwischenstand beim Abstieg lesbar');
+  const d = mk('X9'); eq([d.lo, d.si], [0, 0], 'unbekannter Start → A1');
+});
 test('placement: serialize → parse gleich, Fixture lesbar', () => {
   const ctx = pctx({ A1: 18, A2: 10 }), r = prun({ A1: 18, A2: 10 });
   pplay(r, ctx, Array(18).fill(true)); pplay(r, ctx, [true]); PLC.answer(r, true, ctx, PNOW);
