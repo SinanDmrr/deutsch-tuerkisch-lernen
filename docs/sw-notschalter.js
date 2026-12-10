@@ -16,7 +16,7 @@
  */
 'use strict';
 
-const VERSION = '2026-12-10.11';   // muss weiter == APP_VERSION sein (tools/bump-version.py pflegt das)
+const VERSION = '2026-12-10.12';   // muss weiter == APP_VERSION sein (tools/bump-version.py pflegt das)
 
 self.addEventListener('install', function () {
   self.skipWaiting();
