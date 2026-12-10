@@ -249,7 +249,10 @@
   var CERT_RULES = {
     A1: { ex: 0.8, words: 0.7 },
     A2: { ex: 0.8, words: 0.7, skill: { grammar: 0.6, read: 0.6, listen: 0.6, dialog: 0.6 }, writes: 6 },
-    B1: { ex: 0.8, words: 0.7, skill: { grammar: 0.6, read: 0.6, listen: 0.6, dialog: 0.6 }, writes: 8, opinion: 2 }   // B1: ≥ 8 Schreibaufgaben, davon ≥ 2 Meinungstexte
+    B1: { ex: 0.8, words: 0.7, skill: { grammar: 0.6, read: 0.6, listen: 0.6, dialog: 0.6 }, writes: 8, opinion: 2 },   // B1: ≥ 8 Schreibaufgaben, davon ≥ 2 Meinungstexte
+    B2: { ex: 0.8, words: 0.7, skill: { grammar: 0.6, read: 0.6, listen: 0.6, dialog: 0.6 }, writes: 5, opinion: 1 },
+    C1: { ex: 0.8, words: 0.7, skill: { grammar: 0.6, read: 0.6, listen: 0.6, dialog: 0.6 }, writes: 5, opinion: 1 },
+    C2: { ex: 0.8, words: 0.7, skill: { grammar: 0.6, read: 0.6, listen: 0.6, dialog: 0.6 }, writes: 5, opinion: 1 }
   };
   // rule = CERT_RULES[lv]; st = { c, n, wk, wn, skills: skillOf(…) } → { ok, exOk, wOk, skills: { bereich: { p, n, need, ok } }, writes: { done, n, need, ok } | null, opinion: { … } | null }
   function certCheck(rule, st) {

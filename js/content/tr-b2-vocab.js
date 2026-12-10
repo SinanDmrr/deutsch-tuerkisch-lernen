@@ -395,7 +395,7 @@ K.addVocab('tr-b2', [
   {"id":"tr-b2.w386","t":"değerlendirme","pos":"n","n":"Bewertung, Auswertung","ex":"Sınav değerlendirmesi iki gün sürecek.","exn":"Die Auswertung der Prüfung wird zwei Tage dauern.","topic":"work"},
   {"id":"tr-b2.w387","t":"verimlilik","pos":"n","n":"Effizienz","ex":"Yeni düzen çalışma verimliliğini artırdı.","exn":"Die neue Ordnung hat die Arbeitseffizienz erhöht.","topic":"work"},
   {"id":"tr-b2.w388","t":"beceri","pos":"n","n":"Fähigkeit, Fertigkeit","ex":"İletişim becerileri bu işte çok önemli.","exn":"Kommunikationsfähigkeiten sind bei dieser Arbeit sehr wichtig.","topic":"work"},
-  {"id":"tr-b2.w389","t":"işyeri","pos":"n","n":"Arbeitsplatz, Betrieb","ex":"Yeni işyerime yürüyerek gidebiliyorum.","exn":"Zu meinem neuen Arbeitsplatz kann ich zu Fuß gehen.","topic":"work"},
+  {"id":"tr-b2.w389","t":"iş yeri","pos":"n","n":"Arbeitsplatz, Betrieb","ex":"Yeni iş yerime yürüyerek gidebiliyorum.","exn":"Zu meinem neuen Arbeitsplatz kann ich zu Fuß gehen.","topic":"work"},
   {"id":"tr-b2.w390","t":"makine","pos":"n","n":"Maschine","ex":"Fabrikadaki makineler gece gündüz çalışıyor.","exn":"Die Maschinen in der Fabrik laufen Tag und Nacht.","topic":"work"},
   {"id":"tr-b2.w391","t":"muhasebe","pos":"n","n":"Buchhaltung","ex":"Muhasebe bölümü faturaları bu hafta kontrol ediyor.","exn":"Die Buchhaltung prüft die Rechnungen diese Woche.","topic":"work"},
   {"id":"tr-b2.w392","t":"ruhsal","pos":"adj","n":"seelisch","ex":"Ruhsal sağlık da beden sağlığı kadar önemlidir.","exn":"Seelische Gesundheit ist genauso wichtig wie körperliche.","topic":"body"},
