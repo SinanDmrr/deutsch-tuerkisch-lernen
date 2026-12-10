@@ -297,6 +297,25 @@
     return { ok: true, profile: mergeProfile(base, sanitizeIncoming(inc, t)), from: fileV };
   }
 
+  /** Nur die Änderungen seit sinceMs (für die QR-Übertragung: kleiner Code). Rein, gibt ein neues Profil zurück.
+   *  Enthält: prog/skip mit t >= since, srs mit last >= Tag(since) − 1, Tagesprotokoll ab Tag(since) − 1, eigene Texte mit
+   *  irgendeinem Zeitstempel >= since; kleine Felder (place, badges, last, resets, daily.goal, course) immer ganz.
+   *  Wird beim Empfänger wie jede Übertragung mit importData zusammengeführt (pro Eintrag) – Fehlendes bleibt dort unverändert.
+   *  Ein Rand von 10 Minuten fängt Uhrabweichungen auf. */
+  function deltaProfile(p, sinceMs) {
+    var out = clone(p) || {};
+    if (!(typeof sinceMs === 'number' && sinceMs > 0)) return out;
+    var since = sinceMs - 600000, day = DT.time.dayNum(since) - 1;
+    var ts = function (v) { return typeof v === 'number' ? v : (obj(v) && typeof v.t === 'number' ? v.t : 0); };
+    function keep(field, test) { each(out[field], function (c, m) { if (obj(m)) each(m, function (id, v) { if (!test(v)) delete m[id]; }); }); }
+    keep('prog', function (v) { return ts(v) >= since; });
+    keep('skip', function (v) { return ts(v) >= since; });
+    keep('srs', function (v) { return Array.isArray(v) && v[2] >= day; });
+    keep('writes', function (e) { return obj(e) && ['dt', 't', 't0', 'tk', 'r'].some(function (k) { return typeof e[k] === 'number' && e[k] >= since; }); });
+    if (obj(out.daily) && obj(out.daily.log)) each(out.daily.log, function (k) { if (DT.time.parseKey(k) < day) delete out.daily.log[k]; });
+    return out;
+  }
+
   /* ---------- Übertragungscode (Link/Text statt Datei) ----------
    *  Gleicher Inhalt wie die Exportdatei (Format v2), aber ohne Namen, deflate-komprimiert und als URL-sicherer Text:
    *  „dt1.<base64url>“ (komprimiert) bzw. „dt0.<base64url>“ (unkomprimiert, falls der Browser kein CompressionStream hat).
@@ -333,8 +352,8 @@
     })();
   }
   /** Profil → Übertragungscode (Promise<string>). Der Name wird bewusst nicht mitgegeben. */
-  function packTransfer(profile, appVersion, now) {
-    var p = clone(profile) || {};
+  function packTransfer(profile, appVersion, now, sinceMs) {
+    var p = sinceMs ? deltaProfile(profile, sinceMs) : (clone(profile) || {});
     delete p.name;
     var bytes = new TextEncoder().encode(JSON.stringify(exportData(p, appVersion, now)));
     if (typeof CompressionStream === 'undefined') return Promise.resolve(TR_PLAIN + b64urlEncode(bytes));
@@ -396,6 +415,7 @@
     exportData: exportData,
     importData: importData,
     packTransfer: packTransfer,
+    deltaProfile: deltaProfile,
     unpackTransfer: unpackTransfer,
     transferCode: transferCode,
     TR_MAX_RAW: TR_MAX_RAW,

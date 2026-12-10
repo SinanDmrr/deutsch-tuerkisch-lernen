@@ -1768,6 +1768,32 @@ test('loader: Einstufung lädt alle freigegebenen Niveaus (ADR-17)', () => {
   eq(LD.neededLevels(fresh, 'de', { page: 'placement' }, MFX, ['A1', 'A2']), ['de-a1', 'de-a2'], 'neededLevels reicht complete durch');
 });
 
+test('storage: deltaProfile – nur Änderungen, Zusammenführen ergibt denselben Stand', () => {
+  const D = 86400000, base = time.fromDayNum(T).getTime() + 12 * 3600000, since = base - 2 * D;
+  const full = { id: 'x', course: 'de', prog: { de: { alt: { s: 'c', t: since - 5 * D }, neu: { s: 'w', t: since + 1000 } }, tr: {} },
+    srs: { de: { a: [2, T + 5, T - 9, 3, 0], b: [1, T + 1, T - 1, 1, 0] }, tr: {} }, skip: { de: { s1: { t: since - D }, s2: { t: since + 5 } } },
+    daily: { goal: 20, log: { [time.keyOf(T - 9)]: [5, 10, 1], [time.keyOf(T - 1)]: [12, 20, 2] } }, badges: { first: 1 }, place: { de: { t: 1, level: 'A1' } },
+    writes: { de: { 'de-b1-s01': { x: 'alt', t: since - D, n: 1 }, 'de-b1-s02': { d: 'Entwurf', dt: since + 9 } }, tr: {} }, resets: { tr: 5 } };
+  const d = storage.deltaProfile(full, since);
+  eq(Object.keys(d.prog.de), ['neu'], 'prog: nur neu'); eq(Object.keys(d.srs.de), ['b'], 'srs: nur kürzlich');
+  eq(Object.keys(d.skip.de), ['s2'], 'skip: nur neu'); eq(Object.keys(d.daily.log), [time.keyOf(T - 1)], 'Tagesprotokoll ab since');
+  eq(Object.keys(d.writes.de), ['de-b1-s02'], 'Texte: nur geänderte'); eq([d.badges, d.place, d.resets, d.daily.goal], [full.badges, full.place, full.resets, 20], 'kleine Felder ganz');
+  eq(storage.deltaProfile(full, 0), full, 'ohne since = alles');
+  // Empfänger hatte den alten Stand → Delta reicht für den vollen Stand
+  const old = storage.deltaProfile(full, 0); old.prog.de = { alt: full.prog.de.alt }; old.srs.de = { a: full.srs.de.a }; old.skip.de = { s1: full.skip.de.s1 };
+  old.writes.de = { 'de-b1-s01': full.writes.de['de-b1-s01'] }; old.daily.log = { [time.keyOf(T - 9)]: [5, 10, 1] };
+  const r = storage.importData(old, storage.exportData(d, 'x'), T, TODAY_KEY);
+  ['prog', 'srs', 'skip', 'daily'].forEach(f => eq(r.profile[f], full[f], 'Delta + alter Stand = voller Stand: ' + f));
+  eq(r.profile.writes.de['de-b1-s02'].d, 'Entwurf', 'Texte ergänzt');
+});
+atest('storage: packTransfer mit since ist kleiner', async () => {
+  const p = { prog: { de: {} }, srs: { de: {} } }, t0 = time.fromDayNum(T).getTime();
+  for (let i = 0; i < 300; i++) p.prog.de['de-a1-01.' + i] = { s: 'c', t: t0 - (300 - i) * 3600000 };
+  const all = await storage.packTransfer(p, 'x'), part = await storage.packTransfer(p, 'x', 0, t0 - 5 * 3600000);
+  ok(part.length < all.length / 5, 'Delta deutlich kleiner (' + part.length + ' statt ' + all.length + ')');
+  const u = await storage.unpackTransfer(part); ok(u.ok && Object.keys(u.data.profile.prog.de).length <= 20, 'Delta entpackt');
+});
+
 /* ================= QR-Code (js/qr.js) ↔ Leser (js/vendor/jsqr.js) ================= */
 test('QR: erzeugte Codes werden vom Leser wieder erkannt (Version 1–40, Stufe M/L, ein/mehrere Blöcke)', () => {
   const qctx = { window: {}, TextEncoder }; vm.createContext(qctx);

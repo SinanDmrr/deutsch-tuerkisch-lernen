@@ -9,7 +9,7 @@
   var LEGACY_KEYS = ['kopru.v1'];    // frühere Schlüssel, werden einmalig übernommen
   var DT = window.DT;
   var SCHEMA = DT.storage.SCHEMA;    // Version des Speicherformats (Migrationen nur in js/core/storage.js)
-  var APP_VERSION = '2026-12-10.8';  // bei jedem Release erhöhen (auch in index.html ?v=…)
+  var APP_VERSION = '2026-12-10.9';  // bei jedem Release erhöhen (auch in index.html ?v=…)
   var LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
   var app = document.getElementById('app');
 
@@ -179,7 +179,9 @@
     qrSend2: ['Halte die Kamera auf diesen Code – fertig. Es geht auch mit der normalen Kamera-App des Handys.', 'Kamerayı bu koda tut – bu kadar. Telefonun normal kamera uygulamasıyla da olur.'],
     qrNext: ['Nächster Code ▶', 'Sonraki kod ▶'],
     qrPart: ['Dein Fortschritt ist groß, darum gibt es mehrere Codes. Das ist Code {i} von {n}: Halte die Kamera darauf, bis dort „gelesen“ steht, und tippe dann auf „Nächster Code“.', 'İlerlemen büyük olduğu için birden fazla kod var. Bu, {n} kodun {i}. kodu: Orada “okundu” yazana kadar kamerayı tut, sonra “Sonraki kod”a dokun.'],
-    qrDone: ['Fertig', 'Tamam'],
+    qrDone: ['Fertig – wurde gelesen', 'Tamam – okundu'],
+    qrDeltaNote: ['Es werden nur die Änderungen seit der letzten QR-Übertragung ({d}) gesendet – darum ist der Code klein. Neues Gerät?', 'Sadece son QR aktarımından ({d}) bu yana olan değişiklikler gönderilir – bu yüzden kod küçük. Yeni bir cihaz mı?'],
+    qrSendAll: ['Dann alles senden', 'O zaman hepsini gönder'],
     qrScanTitle: ['QR-Code scannen', 'QR kodu tara'],
     qrScanHow: ['Tippe auf dem anderen Gerät auf „🔳 QR-Code zeigen“ und halte diese Kamera darauf.', 'Diğer cihazda “🔳 QR kodu göster”e dokun ve bu kamerayı ona tut.'],
     qrScanWait: ['Suche QR-Code … Erlaube den Kamerazugriff, falls gefragt.', 'QR kod aranıyor … Sorulursa kamera iznini ver.'],
@@ -3102,6 +3104,7 @@
       }
       case 'export': doExport(); break;
       case 'qr-next': qrSendNext(); break;
+      case 'qr-done': if (qrRun && qrRun.svgs && qrRun.at) qrSentSet(qrRun.at); go('#/settings'); break;
       case 'goto-transfer': { var tc = document.getElementById('transfer-card'); if (tc) { tc.scrollIntoView({ behavior: 'smooth', block: 'start' }); var tb = tc.querySelector('button'); if (tb) try { tb.focus({ preventScroll: true }); } catch (e) { /* egal */ } } break; }
       case 'transfer-make': makeTransfer(el.getAttribute('data-out')); break;
       case 'transfer-back': makeTransfer('transfer-out-back'); break;
@@ -3495,7 +3498,7 @@
    *   Teile: „DTQ1:<Sitzung>:<Nr>:<Anzahl>:<Text>“. Läuft in Schleife, bis das andere Gerät alle Teile hat.
    * Empfangen (#/scan): Kamera, jedes Bild prüfen (BarcodeDetector, sonst js/vendor/jsqr.js nachladen), Teile sammeln,
    *   dann wie ein geöffneter Link übernehmen (receiveTransfer → bei einem Profil automatisch zusammenführen). */
-  var QR_SINGLE = 2300, QR_CHUNK = 2000;   // bis 2300 Zeichen ein einziger Code (der normale Link); sonst wenige große Teile
+  var QR_SINGLE = 800, QR_CHUNK = 700;   // bis 800 Zeichen ein einziger Code (der normale Link), sonst Teile à 700 – dichter lesen Handykameras vom Bildschirm nicht sicher (Test: bis Version 18 sicher)
   var qrRun = null;   // { loop, stream, parts, sid, n } bzw. beim Zeigen { svgs, k }
   function qrStop() {
     if (!qrRun) return;
@@ -3508,9 +3511,13 @@
       '<ol class="guide-steps big-steps"><li>' + esc(t('qrSend1')) + '</li><li>' + esc(t('qrSend2')) + '</li></ol>' +
       '<div id="qr-box" class="qr-box" aria-live="off"><p class="muted">…</p></div>' +
       '<p id="qr-info" class="next-step" role="status" hidden></p>' +
+      '<p id="qr-delta" class="muted small" hidden></p>' +
       '<div class="btn-row"><button class="btn primary big" id="qr-next" data-act="qr-next" hidden>' + esc(t('qrNext')) + '</button>' +
-      '<a class="btn big" href="#/settings">' + esc(t('qrDone')) + '</a></div></div>';
+      '<button class="btn big" data-act="qr-done">' + esc(t('qrDone')) + '</button></div></div>';
   }
+  var QR_SENT_KEY = 'dt-qr-sent';   // { profilId: Zeitpunkt } – bis wann das andere Gerät per QR schon alles bekommen hat
+  function qrSentGet() { try { var m = JSON.parse(rawGet(QR_SENT_KEY) || '{}'); return (m && +m[db.active]) || 0; } catch (e) { return 0; } }
+  function qrSentSet(ms) { var m = {}; try { m = JSON.parse(rawGet(QR_SENT_KEY) || '{}') || {}; } catch (e) { m = {}; } m[db.active] = ms; rawSet(QR_SENT_KEY, JSON.stringify(m)); }
   function qrSendShow() {
     var run = qrRun, box = document.getElementById('qr-box'), info = document.getElementById('qr-info');
     if (!run || !run.svgs || !box) return;
@@ -3519,10 +3526,18 @@
   }
   function qrSendStart() {
     var box = document.getElementById('qr-box'); if (!box) return;
-    var run = qrRun = { k: 0 };
-    DT.storage.packTransfer(prof(), APP_VERSION).then(function (code) {
+    var run = qrRun = { k: 0, at: Date.now() }, all = parseHash().a === 'all', since = all ? 0 : qrSentGet();
+    DT.storage.packTransfer(prof(), APP_VERSION).then(function (full) {
+      // passt alles in einen Code → immer alles; sonst nur Änderungen seit der letzten QR-Übertragung (falls es eine gab)
+      if (!since || (transferBase() + '#/transfer/' + full).length <= QR_SINGLE) { since = 0; return full; }
+      return DT.storage.packTransfer(prof(), APP_VERSION, run.at, since);
+    }).then(function (code) {
       if (qrRun !== run || !box.isConnected) return;
-      var link = transferBase() + '#/transfer/' + code, frames = [];
+      var link = transferBase() + '#/transfer/' + code, frames = [], dl = document.getElementById('qr-delta');
+      if (dl && since) {
+        var ds = ''; try { ds = new Date(since).toLocaleDateString(uiLang() === 'de' ? 'de-DE' : 'tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric' }); } catch (e) { /* leer */ }
+        dl.hidden = false; dl.innerHTML = esc(t('qrDeltaNote', { d: ds })) + ' <a href="#/qr/all">' + esc(t('qrSendAll')) + '</a>';
+      }
       if (link.length <= QR_SINGLE) frames = [link];   // EIN fester Code – liest auch die normale Kamera-App des Handys
       else {
         var sid = Math.random().toString(36).slice(2, 6), n = Math.ceil(code.length / QR_CHUNK);
