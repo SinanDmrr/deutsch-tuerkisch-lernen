@@ -417,3 +417,11 @@ Jede Datei: `(function (DT) { 'use strict'; … })(window.DT = window.DT || {});
 - WebKit: Updates to Storage Policy (Safari 17) – https://webkit.org/?p=14403
 - web-features Explorer: Speech recognition – https://web-platform-dx.github.io/web-features-explorer/features/speech-recognition
 - Chrome for Developers: Fresher service workers, by default – https://developer.chrome.com/blog/fresher-sw
+
+---
+
+## ADR-17a: Einstufung mit Selbsteinschätzung · ADR-8a: „Als App nutzen“ (10.12.2026)
+
+**Einstufung.** Vorher begann der Test immer bei A1 – für B2/C1-Lernende über 100 Fragen. Jetzt wählt man zuerst grob, wie gut man ist (A1/A2/B1/B2). `DT.placement.create({ …, start })` beginnt dort (`run.lo`). Sitzt die Stufe (≥ 75 %), geht es wie bisher aufwärts; sonst eine Stufe abwärts, bis eine Stufe sitzt oder A1 erreicht ist. Stufen unter `lo` gelten als vorausgesetzt (`assumed(run)`): im Ergebnis je Stufe eine vorausgewählte Zeile „alle Themen überspringen“ (`skip[cid][id] = { by:'placement' }`, rückgängig wie bisher). `result().level` = empfohlenes Niveau (ohne Start von oben identisch mit vorher). Läufe ohne `lo` (alt) werden mit `lo = 0` gelesen. `dt-data` unverändert. Der Test wird schon beim ersten Start angeboten („Ich kann schon etwas“).
+
+**App & offline (`#/app`).** Installieren über `beforeinstallprompt` (Knopf), sonst Schritte je Gerät (iOS, Android, Computer); iOS-Hinweis: Home-Bildschirm-App hat eigenen Speicher → Exportieren/Importieren. „Alle Lektionen speichern“ ruft alle Inhaltsdateien des aktiven Kurses ab (nur Abruf, der Service Worker legt sie cache-first ab). Der Wunsch steht in `localStorage['dt-offline-all']`; nach Updates holt `prefetchNext()` fehlende Dateien im Leerlauf nach. Startseiten-Hinweis ausblendbar (`dt-install-hide`). Beide Schlüssel sind UI-Wünsche, kein Fortschritt.

@@ -9,7 +9,7 @@
   var LEGACY_KEYS = ['kopru.v1'];    // frühere Schlüssel, werden einmalig übernommen
   var DT = window.DT;
   var SCHEMA = DT.storage.SCHEMA;    // Version des Speicherformats (Migrationen nur in js/core/storage.js)
-  var APP_VERSION = '2026-12-10.13';  // bei jedem Release erhöhen (auch in index.html ?v=…)
+  var APP_VERSION = '2026-12-10.14';  // bei jedem Release erhöhen (auch in index.html ?v=…)
   var LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
   var app = document.getElementById('app');
 
@@ -268,7 +268,47 @@
     micInfoText: ['Die Spracherkennung macht dein Browser, nicht diese Seite. Je nach Browser wird die Aufnahme dafür an dessen Anbieter geschickt (z. B. Chrome an Google). Wir selbst empfangen und speichern nichts. Die Übung ist freiwillig – du kannst den Satz auch einfach laut sagen.', 'Konuşmayı bu site değil, tarayıcın tanır. Tarayıcına göre kayıt bunun için sağlayıcısına gönderilir (ör. Chrome’da Google’a). Biz hiçbir şey almıyor ve saklamıyoruz. Alıştırma isteğe bağlı – cümleyi sadece sesli söyleyebilirsin de.'],
     micInfoOk: ['Verstanden – Mikrofon starten', 'Anladım – mikrofonu başlat'],
     placeTitle: ['Einstufungstest', 'Seviye testi'],
-    placeIntro: ['Du kannst schon etwas Türkisch? Der Test geht Stufe für Stufe vor: Erst kommt A1 – sitzt das meiste, geht es mit dem nächsten Niveau weiter. Am Ende weißt du, wo du am besten einsteigst.', 'Biraz Almancan var mı? Test adım adım ilerler: Önce A1 gelir – çoğu oturmuşsa bir sonraki seviyeye geçersin. Sonunda nereden başlaman gerektiğini görürsün.'],
+    appTitle: ['Als App nutzen', 'Uygulama olarak kullan'],
+    appCard: ['📲 App & offline', '📲 Uygulama ve çevrimdışı'],
+    appCardText: ['Auf den Startbildschirm legen und auch ohne Internet lernen.', 'Ana ekrana ekle, internet olmadan da öğren.'],
+    appOpen: ['So geht’s', 'Nasıl yapılır'],
+    appHint: ['Tipp: Leg die Seite als App auf deinen Startbildschirm – dann lernst du mit einem Fingertipp, auch ohne Internet.', 'İpucu: Sayfayı uygulama olarak ana ekranına ekle – tek dokunuşla, internet olmadan da öğrenirsin.'],
+    appHide: ['Hinweis ausblenden', 'İpucunu gizle'],
+    appInstallHead: ['Auf den Startbildschirm', 'Ana ekrana ekle'],
+    appWhy: ['Dann startest du wie bei jeder anderen App mit einem Fingertipp – ohne Adresse eintippen. Es wird nichts aus einem App-Store geladen, und dein Lernstand bleibt erhalten, auch bei Updates.', 'Böylece diğer uygulamalar gibi tek dokunuşla açarsın – adres yazmana gerek kalmaz. Uygulama mağazasından bir şey indirilmez; öğrenme durumun güncellemelerde de korunur.'],
+    appInstalled: ['✔ Du nutzt die App schon vom Startbildschirm – alles bereit.', '✔ Uygulamayı zaten ana ekrandan kullanıyorsun – her şey hazır.'],
+    appInstallBtn: ['📲 Jetzt installieren', '📲 Şimdi yükle'],
+    appInstallDone: ['Fertig – du findest die App jetzt auf deinem Startbildschirm.', 'Tamam – uygulamayı artık ana ekranında bulabilirsin.'],
+    appIos1: ['Tippe auf das Teilen-Symbol (Viereck mit Pfeil nach oben) – auf dem iPhone unten, auf dem iPad oben.', 'Paylaş simgesine dokun (yukarı oklu kare) – iPhone’da altta, iPad’de üstte.'],
+    appIos2: ['Scrolle ein Stück nach unten und wähle „Zum Home-Bildschirm“.', 'Biraz aşağı kaydır ve “Ana Ekrana Ekle”yi seç.'],
+    appIos3: ['Tippe oben rechts auf „Hinzufügen“ – fertig.', 'Sağ üstte “Ekle”ye dokun – bu kadar.'],
+    appIosNote: ['Wichtig auf iPhone und iPad: Die App hat einen eigenen Speicher. Hast du hier im Browser schon gelernt, tippe vorher unter Einstellungen auf „⬇️ Exportieren“ und danach in der App auf „⬆️ Importieren“ – so kommt dein Lernstand mit.', 'iPhone ve iPad’de önemli: Uygulamanın ayrı bir hafızası vardır. Burada tarayıcıda zaten öğrendiysen, önce Ayarlar’da “⬇️ Dışa aktar”a, sonra uygulamada “⬆️ İçe aktar”a dokun – böylece öğrenme durumun da gelir.'],
+    appAnd1: ['Tippe oben rechts auf das Menü (drei Punkte ⋮).', 'Sağ üstteki menüye dokun (üç nokta ⋮).'],
+    appAnd2: ['Wähle „App installieren“ oder „Zum Startbildschirm hinzufügen“.', '“Uygulamayı yükle” ya da “Ana ekrana ekle”yi seç.'],
+    appAnd3: ['Bestätige mit „Installieren“ – fertig.', '“Yükle” ile onayla – bu kadar.'],
+    appPc1: ['Chrome oder Edge: Klicke rechts in der Adressleiste auf das Symbol „Installieren“ (Bildschirm mit Pfeil) oder wähle im Menü ⋮ „App installieren“.', 'Chrome ya da Edge: Adres çubuğunun sağındaki “Yükle” simgesine (oklu ekran) tıkla ya da ⋮ menüsünden “Uygulamayı yükle”yi seç.'],
+    appPc2: ['Safari am Mac: Menü „Ablage“ → „Zum Dock hinzufügen“.', 'Mac’te Safari: “Dosya” menüsü → “Dock’a Ekle”.'],
+    appPc3: ['Firefox: Ein Lesezeichen genügt – die Seite funktioniert darin genauso.', 'Firefox: Bir yer işareti yeterli – sayfa aynı şekilde çalışır.'],
+    appOfflineHead: ['Ohne Internet lernen', 'İnternetsiz öğren'],
+    appOfflineIntro: ['Alles, was du schon einmal geöffnet hast, geht auch ohne Internet. Mit einem Tipp speicherst du alle Lektionen von „{c}“ auf diesem Gerät (etwa {mb} MB).', 'Daha önce açtığın her şey internetsiz de çalışır. Tek dokunuşla “{c}” kursunun bütün derslerini bu cihaza kaydedersin (yaklaşık {mb} MB).'],
+    appOfflineBtn: ['⬇️ Alle Lektionen speichern', '⬇️ Bütün dersleri kaydet'],
+    appOfflineBusy: ['Wird gespeichert … {i} von {n}', 'Kaydediliyor … {i} / {n}'],
+    appOfflineDone: ['✔ Alle Lektionen sind auf diesem Gerät gespeichert. Nach Updates werden sie automatisch erneuert, sobald du online bist.', '✔ Bütün dersler bu cihazda kayıtlı. Güncellemelerden sonra internete bağlandığında otomatik olarak yenilenir.'],
+    appOfflinePart: ['{i} von {n} Dateien gespeichert. Ohne Internet ging der Rest nicht – versuche es später noch einmal.', '{n} dosyadan {i} tanesi kaydedildi. İnternet olmadığı için gerisi olmadı – daha sonra tekrar dene.'],
+    appOfflineNo: ['In diesem Browser lässt sich nichts für offline speichern (zum Beispiel im privaten Modus). Lernen geht trotzdem ganz normal – nur eben mit Internet.', 'Bu tarayıcıda çevrimdışı için kayıt yapılamıyor (örneğin gizli modda). Öğrenmek yine normal şekilde olur – sadece internetle.'],
+    appOfflineWait: ['Einen Moment – die Seite richtet sich gerade für offline ein. Lade sie sonst einmal neu.', 'Bir dakika – sayfa çevrimdışı kullanım için hazırlanıyor. Olmazsa sayfayı bir kez yenile.'],
+    appOfflineAudio: ['Aufnahmen, die du schon einmal gehört hast, spielen auch ohne Internet.', 'Daha önce dinlediğin kayıtlar internetsiz de çalar.'],
+    appOfflineOff: ['Nicht mehr automatisch erneuern', 'Artık otomatik yenileme'],
+    placeIntro: ['Du kannst schon etwas Türkisch? Der Test findet heraus, auf welchem Niveau du am besten einsteigst. Sitzt eine Stufe, geht es eine höher – ist sie noch zu schwer, eine tiefer.', 'Biraz Almancan var mı? Test, hangi seviyeden başlaman gerektiğini bulur. Bir seviye oturmuşsa bir üstüne geçersin, henüz zorsa bir altına inersin.'],
+    placeLevelQ: ['Wie gut kannst du schon Türkisch? Tippe an, was am ehesten passt – dort beginnt der Test.', 'Almancan ne durumda? Sana en uygun olana dokun – test oradan başlar.'],
+    placeLvA1: ['Ich kenne nur ein paar Wörter', 'Sadece birkaç kelime biliyorum'],
+    placeLvA2: ['Einfache Sätze verstehe und sage ich', 'Basit cümleleri anlıyor ve kurabiliyorum'],
+    placeLvB1: ['Im Alltag komme ich gut zurecht', 'Günlük hayatta rahatça idare ediyorum'],
+    placeLvB2: ['Ich spreche und lese schon sicher', 'Rahatça konuşuyor ve okuyorum'],
+    placeStepDown: ['{a} ist noch etwas schwer – jetzt kommt {b}.', '{a} henüz biraz zor – şimdi sıra {b} seviyesinde.'],
+    placeAssumedHead: ['{lv}: nicht geprüft – du hast weiter oben angefangen', '{lv}: sorulmadı – daha yukarıdan başladın'],
+    placeAssumedRow: ['Alle {n} Themen von {lv} überspringen', '{lv} seviyesinin {n} konusunu da atla'],
+    placeYourLevel: ['Dein Niveau: {lv}', 'Seviyen: {lv}'],
     placeHow1: ['Stufen {s} · pro Stufe höchstens {n} Fragen, ohne Zeitdruck', 'Seviyeler: {s} · her seviyede en fazla {n} soru, süre sınırı yok'],
     placeHow4: ['Pausieren kannst du jederzeit – dein Zwischenstand bleibt auf diesem Gerät gespeichert.', 'İstediğin an ara verebilirsin – kaldığın yer bu cihazda saklı kalır.'],
     placeResumeTitle: ['Du hast schon angefangen', 'Yarım kalan bir testin var'],
@@ -1238,7 +1278,9 @@
       '<div class="course-cards">' + cards + '</div>' +
       '<div class="field"><label for="ob-name">Name / İsim <span class="muted">(optional / isteğe bağlı)</span></label>' +
       '<input id="ob-name" class="input" maxlength="30" autocomplete="nickname" value="' + esc(obName) + '"></div>' +
-      '<button class="btn primary" data-act="ob-start">Los geht’s · Başlayalım →</button>' +
+      '<div class="ob-start"><button class="btn primary big" data-act="ob-start">Bei null anfangen · Sıfırdan başla →</button>' +
+      '<button class="btn big" data-act="ob-start" data-place="1">🧭 Ich kann schon etwas · Biraz biliyorum</button>' +
+      '<span class="muted small">Ein kurzer Test zeigt, wo du einsteigst. · Kısa bir test nereden başlayacağını gösterir.</span></div>' +
       '<p style="margin-top:22px"><b>📲 Schon auf einem anderen Gerät gelernt? · Başka bir cihazda öğrenmeye başladın mı?</b><br>' +
       '<span class="muted small">Hol dir deinen Fortschritt per QR-Code hierher. · İlerlemeni QR kodla buraya al.</span></p>' +
       '<button class="btn big" data-act="ob-scan">📷 QR-Code scannen · QR kodu tara</button>' +
@@ -1347,7 +1389,7 @@
 
     return '<div class="hero"><div><h1>' + esc(t('hello')) + (p.name ? ', ' + esc(p.name) : '') + ' 👋</h1></div></div>' +
       '<div class="section">' + mascotCard() + '</div>' +
-      '<div class="section">' + cont + '</div>' +
+      '<div class="section">' + cont + '</div>' + installHint() +
       '<div class="section">' + dailyCard(!!nt) + '</div>' +
 
       (!s.answered ? '' : '<div class="grid grid-3 section">' +
@@ -2326,6 +2368,7 @@
       '<div class="card section"><h2>' + esc(t('profiles')) + '</h2><p class="muted small">' + esc(t('profilesIntro')) + '</p>' + profiles +
         '<form class="inline-form" data-form="new-profile"><input class="input" name="name" maxlength="30" placeholder="' + esc(t('namePh')) + '" required><button class="btn" type="submit">+ ' + esc(t('newProfile')) + '</button></form></div>' +
       '<div class="card section"><h2>🔊 ' + esc(t('voiceTitle')) + '</h2>' + voiceSettingsHtml() + '</div>' +
+      '<div class="card section"><h2>' + esc(t('appCard')) + '</h2><p class="muted small">' + esc(t(isStandalone() ? 'appInstalled' : 'appCardText')) + '</p><a class="btn" href="#/app">' + esc(t('appOpen')) + ' →</a></div>' +
       '<div class="card section"><h2>' + esc(t('data')) + '</h2><p class="muted small">' + esc(t('storageNote')) + '</p>' + storageUseHtml() + '<div class="btn-row">' +
         '<button class="btn" data-act="goto-transfer">' + esc(t('gotoTransfer')) + '</button>' +
         '<button class="btn" data-act="export">' + esc(t('exportBtn')) + '</button>' +
@@ -2594,9 +2637,9 @@
     return PL.parse(rawGet(PL.KEY), { pid: db.active, cid: courseId(), stages: placeStages(), now: Date.now(),
       hasTopic: function (id) { var tp = topicById(id); return !!(tp && tp.avail); }, hasEx: function (id) { return !!exById(id); } });
   }
-  function startPlacement(run) {
+  function startPlacement(run, start) {
     var fresh = !run;
-    if (fresh) run = PL.create({ pid: db.active, cid: courseId(), stages: placeStages(), now: Date.now() }, placeCtx());
+    if (fresh) run = PL.create({ pid: db.active, cid: courseId(), stages: placeStages(), now: Date.now(), start: start }, placeCtx());
     place = { run: run, nextId: null };
     if (fresh) placeSave();
     var cur = PL.current(run);
@@ -2609,6 +2652,7 @@
     place.nextId = r.next;
     placeSave();
     if (r.nextStage) toast(t('placeStageUp', { a: lv0, b: rn.stages[rn.si] }));
+    if (r.stepDown) toast(t('placeStepDown', { a: lv0, b: rn.stages[rn.si] }));
   }
   function viewPlacement() {
     var head = '<div class="crumbs"><a href="#/lessons">' + esc(t('lessons')) + '</a></div><h1>🧭 ' + esc(t('placeTitle')) + '</h1>';
@@ -2621,8 +2665,11 @@
     return head + resume + '<div class="card section"><p>' + md(t('placeIntro')) + '</p><ul class="plain-list">' +
       '<li>⏱️ ' + esc(t('placeHow1', { s: st.join(', '), n: PL.MAX_Q })) + '</li><li>🎯 ' + esc(t('placeHow2')) + '</li><li>⏸ ' + esc(t('placeHow4')) + '</li><li>🛡️ ' + esc(t('placeHow3')) + '</li></ul>' +
       (prev ? '<p class="muted small">' + esc(t('placePrev', { d: new Date(prev.t).toLocaleDateString(loc), n: (prev.mastered || []).length })) + '</p>' : '') +
-      '<div class="btn-row"><button class="btn' + (saved ? '' : ' primary') + '" data-act="place-start">' + esc(t(saved ? 'placeRestart' : 'placeStart')) + ' →</button>' +
-      (saved ? '' : '<a class="btn" href="#/lessons">' + esc(t('placeSkipTest')) + '</a>') + '</div></div>';
+      (saved ? '<p class="muted small">' + esc(t('placeRestart')) + ':</p>' : '<p><b>' + esc(t('placeLevelQ')) + '</b></p>') +
+      '<div class="place-levels">' + ['A1', 'A2', 'B1', 'B2'].filter(function (lv) { return st.indexOf(lv) >= 0; }).map(function (lv) {
+        return '<button class="btn big place-level" data-act="place-start" data-s="' + lv + '"><span class="lvl lvl-' + lv + '">' + lv + '</span> ' + esc(t('placeLv' + lv)) + ' →</button>';
+      }).join('') + '</div>' +
+      (saved ? '' : '<div class="btn-row"><a class="btn" href="#/lessons">' + esc(t('placeSkipTest')) + '</a></div>') + '</div>';
   }
   function placementResult() {
     var cid = courseId(), skip = ensureProfile(prof()).skip[cid] || {}, run = place.run, rec = PL.recommend(run);
@@ -2637,10 +2684,15 @@
       }).join('');
       return '<h3 class="place-stage">' + esc(t('placeStageHead', { lv: lv, m: m, n: tops.length })) + '</h3><div class="check-list">' + rows + '</div>';
     }).join('');
+    var assumed = PL.assumed(run).map(function (lv) {   // unter dem Start: nicht geprüft, gilt als bekannt
+      var n = placementTopics(lv).length;
+      return n ? '<h3 class="place-stage">' + esc(t('placeAssumedHead', { lv: lv })) + '</h3><div class="check-list"><label class="check-row"><input type="checkbox" name="skiplv" value="' + lv + '" checked><span><b>' + esc(t('placeAssumedRow', { n: n, lv: lv })) + '</b></span></label></div>' : '';
+    }).join('');
     return '<div class="card summary place-result"><div style="font-size:2.4rem" aria-hidden="true">🧭</div><h2>' + esc(t('placeDone')) + '</h2>' +
+      '<p class="place-level-result"><span class="lvl lvl-' + rec.level + '">' + rec.level + '</span> <b>' + esc(t('placeYourLevel', { lv: levelName(rec.level) })) + '</b></p>' +
       '<p>' + esc(t('placeScore', { m: run.mastered.length, n: run.mastered.length + run.failed.length })) + '</p>' +
       (recTp ? '<p><b>' + esc(t('placeStartAt', { x: rec.level + ' · ' + recTp.num + '. ' + recTp.title })) + '</b></p>' : '<p><b>' + esc(t('placeAllKnown')) + '</b></p>') +
-      '<p class="muted small" style="text-align:left">' + esc(t('placeSkipQ')) + '</p>' + groups +
+      '<p class="muted small" style="text-align:left">' + esc(t('placeSkipQ')) + '</p>' + assumed + groups +
       '<div class="btn-row"><button class="btn primary" data-act="place-apply">' + esc(t('placeApply')) + '</button><button class="btn" data-act="place-apply" data-none="1">' + esc(t('placeNone')) + '</button></div></div>';
   }
   function skippedOpenCount(list) {   // offene (nicht richtig gelöste) Aufgaben in übersprungenen Themen
@@ -2719,8 +2771,8 @@
           ' ' + gh + '</p>' +
 
         H('3. Speicherung auf Ihrem Endgerät', '3. Cihazınızda saklanan veriler') +
-        P('Zur Bereitstellung der Funktionen speichert die Website Daten ausschließlich lokal im Browser (localStorage, Schlüssel mit dem Präfix „dt-“): Profilname, gewählter Kurs, Antworten und Lernfortschritt, Wiederholungsplan, Tagesziel, Einstellungen und selbst verfasste Texte sowie eine automatische Sicherungskopie. Für die Nutzung ohne Internetverbindung werden Programmdateien und Sprachaufnahmen im Cache des Browsers abgelegt (Service Worker).',
-          'Web sitesi, işlevlerini sunabilmek için verileri yalnızca yerel olarak tarayıcıda saklar (localStorage, “dt-” önekli anahtarlar): profil adı, seçilen kurs, cevaplar ve öğrenme ilerlemesi, tekrar planı, günlük hedef, ayarlar, kendi yazdığınız metinler ve otomatik bir yedek. İnternet bağlantısı olmadan kullanım için program dosyaları ve ses kayıtları tarayıcının önbelleğinde tutulur (Service Worker).') +
+        P('Zur Bereitstellung der Funktionen speichert die Website Daten ausschließlich lokal im Browser (localStorage, Schlüssel mit dem Präfix „dt-“): Profilname, gewählter Kurs, Antworten und Lernfortschritt, Wiederholungsplan, Tagesziel, Einstellungen und selbst verfasste Texte sowie eine automatische Sicherungskopie. Für die Nutzung ohne Internetverbindung werden Programmdateien und Sprachaufnahmen im Cache des Browsers abgelegt (Service Worker); auf Ihren Wunsch auch alle Lektionen eines Kurses im Voraus. Die Installation als App auf dem Startbildschirm erfolgt über die Funktionen Ihres Browsers bzw. Betriebssystems; dabei werden keine Daten an uns übermittelt.',
+          'Web sitesi, işlevlerini sunabilmek için verileri yalnızca yerel olarak tarayıcıda saklar (localStorage, “dt-” önekli anahtarlar): profil adı, seçilen kurs, cevaplar ve öğrenme ilerlemesi, tekrar planı, günlük hedef, ayarlar, kendi yazdığınız metinler ve otomatik bir yedek. İnternet bağlantısı olmadan kullanım için program dosyaları ve ses kayıtları tarayıcının önbelleğinde tutulur (Service Worker); isteğiniz üzerine bir kursun bütün dersleri de önceden kaydedilir. Ana ekrana uygulama olarak ekleme, tarayıcınızın veya işletim sisteminizin işlevleriyle yapılır; bu sırada bize hiçbir veri iletilmez.') +
         P('Diese Daten werden nicht an uns oder Dritte übermittelt. Die Speicherung ist für den von Ihnen gewünschten Dienst unbedingt erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG). Cookies werden nicht verwendet. Die Daten bleiben gespeichert, bis Sie sie löschen – in den Einstellungen der Website oder über die Browserfunktion „Websitedaten löschen“. Der lokale Speicher ist nicht verschlüsselt; Personen mit Zugriff auf dasselbe Browserprofil können ihn einsehen.',
           'Bu veriler bize ya da üçüncü kişilere iletilmez. Saklama, talep ettiğiniz hizmet için zorunludur (Alman TDDDG § 25/2 no. 2). Çerez kullanılmaz. Veriler siz silene kadar saklanır; silmek için web sitesinin ayarlarını ya da tarayıcının “site verilerini sil” işlevini kullanabilirsiniz. Yerel bellek şifrelenmemiştir; aynı tarayıcı profiline erişimi olan kişiler bu verileri görebilir.') +
 
@@ -2773,7 +2825,7 @@
     if (r.page === 'review') return '#/words';
     if (r.page === 'placement') return '#/lessons';
     if (r.page === 'write') { var w0 = K.writes && K.writes[r.a]; return '#/lessons' + (w0 ? '/' + DT.catalog.writeLevel(w0) : ''); }
-    if (r.page === 'legal') return '#/settings';
+    if (r.page === 'legal' || r.page === 'app') return '#/settings';
     return '#/dashboard';   // daily, certificate, …
   }
   function backButton(r) {
@@ -2829,7 +2881,7 @@
   var showingLoadCard = false;
   /* ADR-15 Schritt 5: nächstes Niveau des aktiven Kurses im Leerlauf vorab holen – nur mit aktivem Service Worker
    * (die Antwort landet cache-first in dt-assets-<VERSION>), nicht bei Datensparen/2G. Nur Abruf, kein Ausführen. */
-  var prefetched = {}, prefetchQueued = false;
+  var prefetched = {}, prefetchQueued = false, offlineAuto = {};
   function nextLevelKey() {
     var cid = courseId(), keys = DT.loader.sortKeys(Object.keys(K.manifest).filter(function (k) { return k.indexOf(cid + '-') === 0; }));
     var top = -1; keys.forEach(function (k, i) { if (LOADER.isLoaded(k)) top = i; });
@@ -2841,6 +2893,7 @@
     if (!K.manifest || !db.active || !db.profiles[db.active] || !window.fetch) return;
     var nc = navigator.connection; if (nc && (nc.saveData || /2g$/.test(nc.effectiveType || ''))) return;
     if (!navigator.serviceWorker || !navigator.serviceWorker.controller || navigator.onLine === false) return;
+    if (rawGet(OFFLINE_KEY) === '1' && !offlineAuto[courseId()]) { offlineAuto[courseId()] = true; offlineSave(true); return; }   // Wunsch „alles offline“: fehlende Dateien nachholen
     var k = nextLevelKey(); if (!k || prefetched[k]) return;
     prefetched[k] = true;
     LOADER.filesOf(k).forEach(function (f) {
@@ -2850,6 +2903,120 @@
   function schedulePrefetch() {
     if (prefetchQueued || !K.manifest) return; prefetchQueued = true;
     if (window.requestIdleCallback) requestIdleCallback(prefetchNext, { timeout: 8000 }); else setTimeout(prefetchNext, 1500);
+  }
+
+  /* ================= Als App nutzen & offline (ADR-8) =================
+   * Installieren: beforeinstallprompt (Chrome/Edge/Android), sonst einfache Schritte je Gerät.
+   * Offline: auf Wunsch alle Inhaltsdateien des aktiven Kurses abrufen – der Service Worker legt sie (cache-first, ?v=…)
+   * in dt-assets-<VERSION> ab. Der Wunsch steht in localStorage['dt-offline-all'] (kein Fortschritt, nicht in dt-data);
+   * nach einem Update holt prefetchNext() die neuen Dateien im Leerlauf von selbst. Nur Abruf, kein Ausführen. */
+  var OFFLINE_KEY = 'dt-offline-all', INSTALL_HIDE = 'dt-install-hide';
+  var installEvt = null, offlineRun = null, offlineChecked = null;   // offlineRun { cid, i, n, fail, done }; offlineChecked { cid, i, n }
+  function isStandalone() {
+    try { return !!(window.matchMedia && matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true; } catch (e) { return false; }
+  }
+  function devKind() {
+    var ua = navigator.userAgent || '';
+    if (/iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) return 'ios';
+    return /android/i.test(ua) ? 'android' : 'pc';
+  }
+  function onAppPage() { var pg = parseHash().page; return pg === 'app' || (pg === 'dashboard' && !player); }
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault(); installEvt = e;
+    if (db.active && onAppPage()) render();
+  });
+  window.addEventListener('appinstalled', function () {
+    installEvt = null; rawSet(INSTALL_HIDE, '1'); toast(t('appInstallDone'));
+    if (db.active && onAppPage()) render();
+  });
+  function offlineUrls(cid) {
+    var out = [];
+    Object.keys(K.manifest || {}).filter(function (k) { return k.indexOf(cid + '-') === 0; }).forEach(function (k) {
+      LOADER.filesOf(k).forEach(function (f) { out.push('js/content/' + f + '?v=' + APP_VERSION); });
+    });
+    return out;
+  }
+  function offlineMb(cid) {
+    var b = 0, m = K.manifest || {};
+    Object.keys(m).forEach(function (k) { if (k.indexOf(cid + '-') === 0) b += m[k].bytes || 0; });
+    return Math.max(1, Math.round(b / 1e6));
+  }
+  function swReady() { return !!(navigator.serviceWorker && navigator.serviceWorker.controller && window.caches && window.fetch); }
+  function offlineMissing(urls) {   // → Promise der noch nicht gespeicherten Adressen
+    return Promise.all(urls.map(function (u) {
+      return caches.match(new URL(u, location.href).href).then(function (hit) { return hit ? null : u; }, function () { return u; });
+    })).then(function (l) { return l.filter(Boolean); });
+  }
+  function offlineCheck() {   // Stand für die Anzeige (einmal je Kurs und Seitenaufruf)
+    var cid = courseId();
+    if (!swReady() || (offlineChecked && offlineChecked.cid === cid) || offlineRun) return;
+    var urls = offlineUrls(cid);
+    offlineChecked = { cid: cid, i: 0, n: urls.length, pending: true };
+    offlineMissing(urls).then(function (miss) {
+      offlineChecked = { cid: cid, i: urls.length - miss.length, n: urls.length };
+      if (parseHash().page === 'app') render();
+    });
+  }
+  function offlineSave(silent) {
+    var cid = courseId(); if (!swReady() || offlineRun) return;
+    var urls = offlineUrls(cid);
+    offlineRun = { cid: cid, i: 0, n: urls.length, fail: 0, done: false };
+    function upd() { if (!silent && parseHash().page === 'app') { var el = document.getElementById('offline-status'); if (el) el.innerHTML = offlineStatusHtml(); } }
+    offlineMissing(urls).then(function (miss) {
+      offlineRun.i = urls.length - miss.length; upd();
+      var q = miss.slice();
+      function worker() {   // höchstens drei Abrufe gleichzeitig
+        var u = q.shift(); if (!u) return Promise.resolve();
+        return fetch(u).then(function (res) { if (res && res.ok) offlineRun.i++; else offlineRun.fail++; }, function () { offlineRun.fail++; })
+          .then(function () { upd(); return worker(); });
+      }
+      return Promise.all([worker(), worker(), worker()]);
+    }).then(function () {
+      offlineRun.done = true;
+      offlineChecked = { cid: cid, i: offlineRun.i, n: offlineRun.n };
+      var r = offlineRun; offlineRun = null;
+      if (!silent && parseHash().page === 'app') render();
+      if (!silent && r.i >= r.n) toast(t('appOfflineDone').replace(/^✔ /, ''));
+    });
+  }
+  function offlineStatusHtml() {
+    var st = offlineRun || offlineChecked;
+    if (!st || st.pending) return '';
+    if (offlineRun) return '<p>' + esc(t('appOfflineBusy', { i: st.i, n: st.n })) + '</p><div class="bar"><span class="fill" style="width:' + pct(st.i, st.n) + '%"></span></div>';
+    if (st.i >= st.n) return '<p class="ok-text"><b>' + esc(t('appOfflineDone')) + '</b></p>';
+    if (st.i > 0 && rawGet(OFFLINE_KEY) === '1' && navigator.onLine === false) return '<p class="muted">' + esc(t('appOfflinePart', { i: st.i, n: st.n })) + '</p>';
+    return '';
+  }
+  function installHint() {   // Startseite: kleiner Hinweis, bis er ausgeblendet oder die App installiert ist
+    if (isStandalone() || rawGet(INSTALL_HIDE) === '1' || !sumStats(allTopics()).answered) return '';
+    return '<div class="card section app-hint"><span class="app-hint-ico" aria-hidden="true">📲</span><p>' + esc(t('appHint')) + '</p>' +
+      '<div class="btn-row"><a class="btn primary small" href="#/app">' + esc(t('appOpen')) + ' →</a><button class="btn small" data-act="install-hide">' + esc(t('appHide')) + '</button></div></div>';
+  }
+  function viewApp() {
+    var kind = devKind(), steps, inst;
+    if (isStandalone()) inst = '<p class="ok-text"><b>' + esc(t('appInstalled')) + '</b></p>';
+    else {
+      if (installEvt) steps = '<div class="btn-row"><button class="btn primary big" data-act="app-install">' + esc(t('appInstallBtn')) + '</button></div>';
+      else if (kind === 'ios') steps = '<ol class="app-steps"><li>' + esc(t('appIos1')) + '</li><li>' + esc(t('appIos2')) + '</li><li>' + esc(t('appIos3')) + '</li></ol>';
+      else if (kind === 'android') steps = '<ol class="app-steps"><li>' + esc(t('appAnd1')) + '</li><li>' + esc(t('appAnd2')) + '</li><li>' + esc(t('appAnd3')) + '</li></ol>';
+      else steps = '<ul class="app-steps"><li>' + esc(t('appPc1')) + '</li><li>' + esc(t('appPc2')) + '</li><li>' + esc(t('appPc3')) + '</li></ul>';
+      inst = '<p>' + esc(t('appWhy')) + '</p>' + steps;
+    }
+    if (kind === 'ios') inst += '<p class="note-box small">' + esc(t('appIosNote')) + '</p>';
+    var cid = courseId(), off;
+    if (!('serviceWorker' in navigator) || !window.caches) off = '<p class="muted">' + esc(t('appOfflineNo')) + '</p>';
+    else if (!swReady()) off = '<p class="muted">' + esc(t('appOfflineWait')) + '</p>';
+    else {
+      offlineCheck();
+      var st = offlineRun || offlineChecked, full = st && !st.pending && !offlineRun && st.i >= st.n;
+      off = '<p>' + esc(t('appOfflineIntro', { c: K.courses[cid].label, mb: offlineMb(cid) })) + '</p><div id="offline-status" aria-live="polite">' + offlineStatusHtml() + '</div>' +
+        (offlineRun || full ? '' : '<div class="btn-row"><button class="btn primary big" data-act="offline-save">' + esc(t('appOfflineBtn')) + '</button></div>') +
+        (full && rawGet(OFFLINE_KEY) === '1' ? '<p class="small"><button class="link-btn" data-act="offline-off">' + esc(t('appOfflineOff')) + '</button></p>' : '');
+    }
+    off += '<p class="muted small">🔊 ' + esc(t('appOfflineAudio')) + '</p>';
+    return '<h1>📲 ' + esc(t('appTitle')) + '</h1>' +
+      '<div class="card section"><h2>' + esc(t('appInstallHead')) + '</h2>' + inst + '</div>' +
+      '<div class="card section"><h2>📶 ' + esc(t('appOfflineHead')) + '</h2>' + off + '</div>';
   }
   // Update-Hinweis (ADR-15 §2.4): neuer Worker übernimmt einen schon kontrollierten Tab → bitte neu laden
   var swUpdated = false;
@@ -2921,6 +3088,7 @@
       case 'practice': inner = viewPractice(); active = 'gaps'; break;
       case 'overview': inner = viewOverview(); break;
       case 'settings': inner = viewSettings(); break;
+      case 'app': inner = viewApp(); active = 'settings'; break;
       case 'qr': inner = viewQrSend(); active = 'settings'; break;
       case 'scan': inner = viewQrScan(); active = 'settings'; break;
       case 'certificate': inner = viewCertificate(r.a); active = 'dashboard'; break;
@@ -2928,7 +3096,7 @@
       case 'legal': inner = viewLegal(r.a === 'de' || r.a === 'tr' ? r.a : uiLang()); active = ''; break;
       default: inner = viewDashboard(); active = 'dashboard';
     }
-    if (['topic', 'write', 'words', 'review', 'daily', 'placement', 'certificate', 'legal'].indexOf(r.page) >= 0 && !(r.page === 'words' && !r.a)) inner = backButton(r) + inner;
+    if (['topic', 'write', 'words', 'review', 'daily', 'placement', 'certificate', 'legal', 'app'].indexOf(r.page) >= 0 && !(r.page === 'words' && !r.a)) inner = backButton(r) + inner;
     qrStop();   // QR-Anzeige/Kamera nur auf ihren Seiten (wird unten neu gestartet)
     app.innerHTML = shell(active, inner);
     if (r.page === 'qr') qrSendStart(); else if (r.page === 'scan') qrScanStart();
@@ -3020,6 +3188,7 @@
       case 'ob-start': {
         var nm = (document.getElementById('ob-name') || {}).value || '';
         var want = /^#?\/?(legal(\/.*)?)?$/.test(location.hash) ? '#/dashboard' : location.hash;   // leere Adresse/Rechtliches → Start; sonst (z. B. Übertragungslink) dorthin
+        if (el.getAttribute('data-place')) want = '#/placement';
         createProfile(nm, obChoice); location.hash = want; render(); break;
       }
       case 'toggle-theme': db.theme = currentThemeIsDark() ? 'light' : 'dark'; save(); render(); break;
@@ -3057,7 +3226,11 @@
         doNext(); break;
       }
       case 'cert-download': downloadCertificate(el.getAttribute('data-lv') || 'A1'); break;
-      case 'place-start': placeDrop(); startPlacement(); render(); break;
+      case 'install-hide': rawSet(INSTALL_HIDE, '1'); render(); break;
+      case 'app-install': if (installEvt) { var ie = installEvt; installEvt = null; try { ie.prompt(); ie.userChoice.then(function () { render(); }, function () { render(); }); } catch (e) { render(); } } break;
+      case 'offline-save': rawSet(OFFLINE_KEY, '1'); offlineSave(false); render(); break;
+      case 'offline-off': try { localStorage.removeItem(OFFLINE_KEY); } catch (e) { /* egal */ } render(); break;
+      case 'place-start': placeDrop(); startPlacement(null, el.getAttribute('data-s')); render(); break;
       case 'place-resume': { var psr = placeStored(); if (psr) startPlacement(psr); render(); break; }
       case 'place-discard': placeDrop(); place = null; player = null; toast(t('placeDiscarded')); render(); break;
       case 'place-later': placeSave(); place = null; player = null; toast(t('placeLaterToast')); go('#/lessons'); break;
@@ -3066,10 +3239,14 @@
         pa.place[pc] = place ? PL.result(place.run, now) : { t: now, level: 'A1', mastered: [], asked: 0 };
         pa.skip[pc] = pa.skip[pc] || {};
         if (el.getAttribute('data-none')) Object.keys(pa.skip[pc]).forEach(function (k) { if (pa.skip[pc][k] && pa.skip[pc][k].by === 'placement') delete pa.skip[pc][k]; });
-        else document.querySelectorAll('input[name="skip"]').forEach(function (cb) {
-          if (cb.checked) { if (!pa.skip[pc][cb.value]) pa.skip[pc][cb.value] = { t: now, by: 'placement' }; }
-          else delete pa.skip[pc][cb.value];
-        });
+        else {
+          var setSkip = function (id, on) {
+            if (on) { if (!pa.skip[pc][id]) pa.skip[pc][id] = { t: now, by: 'placement' }; }
+            else if (pa.skip[pc][id] && pa.skip[pc][id].by === 'placement') delete pa.skip[pc][id];
+          };
+          document.querySelectorAll('input[name="skip"]').forEach(function (cb) { if (cb.checked) setSkip(cb.value, true); else delete pa.skip[pc][cb.value]; });
+          document.querySelectorAll('input[name="skiplv"]').forEach(function (cb) { placementTopics(cb.value).forEach(function (tp) { setSkip(tp.id, cb.checked); }); });
+        }
         save(); placeDrop(); place = null; player = null; toast(t('placeSaved')); go('#/dashboard'); break;
       }
       case 'unskip': { var pu = ensureProfile(prof()); delete (pu.skip[courseId()] || {})[el.getAttribute('data-id')]; save(); render(); break; }
