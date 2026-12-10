@@ -9,7 +9,7 @@
   var LEGACY_KEYS = ['kopru.v1'];    // frühere Schlüssel, werden einmalig übernommen
   var DT = window.DT;
   var SCHEMA = DT.storage.SCHEMA;    // Version des Speicherformats (Migrationen nur in js/core/storage.js)
-  var APP_VERSION = '2026-12-10.3';  // bei jedem Release erhöhen (auch in index.html ?v=…)
+  var APP_VERSION = '2026-12-10.4';  // bei jedem Release erhöhen (auch in index.html ?v=…)
   var LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
   var app = document.getElementById('app');
 
@@ -152,17 +152,27 @@
     transferIntro: ['Dein Fortschritt liegt nur in diesem Browser. Mit einem Übertragungslink holst du ihn auf dein anderes Gerät – ohne Konto und ohne Server. Beim Einlesen wird zusammengeführt: pro Aufgabe gilt der neuere Stand, nichts wird gelöscht.', 'İlerlemen yalnızca bu tarayıcıda kayıtlıdır. Aktarım bağlantısıyla onu hesap ve sunucu olmadan diğer cihazına taşıyabilirsin. İçe aktarırken veriler birleştirilir: her görev için daha yeni olan durum geçerli olur, hiçbir şey silinmez.'],
     guideToPc: ['📱 → 💻 Vom Handy auf PC / Laptop', '📱 → 💻 Telefondan bilgisayara'],
     guideToPhone: ['💻 → 📱 Vom PC / Laptop auf Handy', '💻 → 📱 Bilgisayardan telefona'],
-    guidePc1: ['Am Handy: Tippe unten auf „🔗 Übertragungslink erstellen“.', 'Telefonda: Aşağıdaki “🔗 Aktarım bağlantısı oluştur” düğmesine dokun.'],
-    guidePc2: ['Tippe auf „📤 Teilen“ und schicke den Link an dich selbst – zum Beispiel per WhatsApp (Chat mit „Du“), Telegram („Gespeicherte Nachrichten“) oder E-Mail an dich.', '“📤 Paylaş”a dokun ve bağlantıyı kendine gönder – örneğin WhatsApp (“Siz” sohbeti), Telegram (“Kayıtlı Mesajlar”) ya da kendi e-posta adresine.'],
+    guidePc1: ['Am Handy: Tippe unten auf „📤 An mein anderes Gerät senden“.', 'Telefonda: Aşağıdaki “📤 Diğer cihazıma gönder” düğmesine dokun.'],
+    guidePc2: ['Wähle im Teilen-Fenster einen Weg und schicke den Link an dich selbst – zum Beispiel per WhatsApp (Chat mit „Du“), Telegram („Gespeicherte Nachrichten“) oder E-Mail an dich.', 'Paylaşma penceresinde bir yol seç ve bağlantıyı kendine gönder – örneğin WhatsApp (“Siz” sohbeti), Telegram (“Kayıtlı Mesajlar”) ya da kendi e-posta adresine.'],
     guidePc3: ['Am PC / Laptop: Öffne dieselbe Nachricht (WhatsApp Web, Telegram Web oder dein E-Mail-Postfach im Browser) und klicke auf den Link.', 'Bilgisayarda: Aynı mesajı aç (WhatsApp Web, Telegram Web ya da tarayıcıdaki e-posta kutun) ve bağlantıya tıkla.'],
-    guidePc4: ['Die Seite öffnet sich und zeigt, was gefunden wurde. Klicke auf „Zusammenführen“ – fertig.', 'Sayfa açılır ve nelerin bulunduğunu gösterir. “Birleştir”e tıkla – bu kadar.'],
-    guideLap1: ['Am PC / Laptop: Klicke unten auf „🔗 Übertragungslink erstellen“.', 'Bilgisayarda: Aşağıdaki “🔗 Aktarım bağlantısı oluştur” düğmesine tıkla.'],
-    guideLap2: ['Klicke auf „📋 Link kopieren“ oder „✉️ Per E-Mail an mich“. Füge den Link in einen Chat mit dir selbst ein (WhatsApp Web: Chat mit „Du“, Telegram: „Gespeicherte Nachrichten“).', '“📋 Bağlantıyı kopyala” ya da “✉️ Kendime e-postayla gönder”e tıkla. Bağlantıyı kendinle olan bir sohbete yapıştır (WhatsApp Web’de “Siz” sohbeti, Telegram’da “Kayıtlı Mesajlar”).'],
+    guidePc4: ['Die Seite öffnet sich und übernimmt den Stand automatisch – fertig. Mit „📤 Zurückschicken“ geht dein PC-Stand aufs Handy.', 'Sayfa açılır ve durumu kendiliğinden alır – bu kadar. “📤 Geri gönder” ile bilgisayardaki durum telefona gider.'],
+    guideLap1: ['Am PC / Laptop: Klicke unten auf „📤 An mein anderes Gerät senden“ – der Link wird kopiert.', 'Bilgisayarda: Aşağıdaki “📤 Diğer cihazıma gönder” düğmesine tıkla – bağlantı kopyalanır.'],
+    guideLap2: ['Füge den Link in einen Chat mit dir selbst ein (WhatsApp Web: Chat mit „Du“, Telegram: „Gespeicherte Nachrichten“).', 'Bağlantıyı kendinle olan bir sohbete yapıştır (WhatsApp Web’de “Siz” sohbeti, Telegram’da “Kayıtlı Mesajlar”).'],
     guideLap3: ['Am Handy: Öffne die Nachricht und tippe auf den Link.', 'Telefonda: Mesajı aç ve bağlantıya dokun.'],
-    guideLap4: ['Tippe auf „Zusammenführen“ – fertig.', '“Birleştir”e dokun – bu kadar.'],
+    guideLap4: ['Der Stand wird automatisch übernommen – fertig.', 'Durum kendiliğinden alınır – bu kadar.'],
     guideNote: ['Wichtig: Der Fortschritt gehört zum Browser. Öffnet sich der Link in einem anderen Browser als sonst (z. B. Samsung Internet statt Chrome), landet der Stand dort. Kopiere den Link dann und füge ihn in deinem gewohnten Browser bei „Link oder Code einfügen“ ein.', 'Önemli: İlerleme tarayıcıya bağlıdır. Bağlantı her zaman kullandığından farklı bir tarayıcıda açılırsa (örneğin Chrome yerine Samsung Internet), durum orada kaydedilir. O zaman bağlantıyı kopyala ve alışık olduğun tarayıcıda “Bağlantıyı ya da kodu yapıştır” alanına yapıştır.'],
     guideFile: ['Alternative ohne Link: „⬇️ Exportieren“ → Datei per LocalSend, AirDrop, Quick Share, Kabel oder E-Mail aufs andere Gerät → dort „⬆️ Importieren“.', 'Bağlantı olmadan: “⬇️ Dışa aktar” → dosyayı LocalSend, AirDrop, Quick Share, kablo ya da e-postayla diğer cihaza gönder → orada “⬆️ İçe aktar”.'],
-    transferMake: ['🔗 Übertragungslink erstellen', '🔗 Aktarım bağlantısı oluştur'],
+    transferMake: ['📤 An mein anderes Gerät senden', '📤 Diğer cihazıma gönder'],
+    transferSteps1: ['Tippe auf „📤 An mein anderes Gerät senden“ und schicke den Link an dich selbst – z. B. per WhatsApp (Chat mit „Du“), Telegram („Gespeicherte Nachrichten“), E-Mail oder AirDrop. Am PC wird der Link kopiert: einfach in so einen Chat einfügen.', '“📤 Diğer cihazıma gönder”e dokun ve bağlantıyı kendine gönder – örneğin WhatsApp (“Siz” sohbeti), Telegram (“Kayıtlı Mesajlar”), e-posta ya da AirDrop ile. Bilgisayarda bağlantı kopyalanır: Böyle bir sohbete yapıştırman yeterli.'],
+    transferSteps2: ['Auf dem anderen Gerät den Link öffnen. Der Stand wird automatisch übernommen – pro Aufgabe gilt der neuere Stand, nichts wird gelöscht.', 'Diğer cihazda bağlantıyı aç. Durum kendiliğinden alınır – her görev için daha yeni olan geçerli olur, hiçbir şey silinmez.'],
+    transferSteps3: ['Dort auf „📤 Zurückschicken“ tippen und den Link wieder öffnen – dann sind beide Geräte auf demselben Stand.', 'Orada “📤 Geri gönder”e dokun ve bağlantıyı yine aç – böylece iki cihaz da aynı durumda olur.'],
+    transferMoreHelp: ['Genauere Anleitung', 'Ayrıntılı anlatım'],
+    transferDoneTitle: ['✔ Stand vom anderen Gerät übernommen', '✔ Diğer cihazdaki durum alındı'],
+    transferDoneNew: ['{c} Einträge waren neu oder aktueller.', '{c} kayıt yeni ya da daha güncel.'],
+    transferDoneSame: ['Hier war schon alles auf dem neuesten Stand.', 'Burada her şey zaten güncel.'],
+    transferSendBack: ['Damit beide Geräte gleich sind, schicke deinen Stand jetzt zurück und öffne den Link dort.', 'İki cihazın da aynı olması için durumunu şimdi geri gönder ve bağlantıyı orada aç.'],
+    transferBackBtn: ['📤 Zurückschicken', '📤 Geri gönder'],
+    transferLinkCopied: ['Link kopiert – füge ihn in einen Chat oder eine E-Mail an dich selbst ein.', 'Bağlantı kopyalandı – kendinle olan bir sohbete ya da kendine e-postaya yapıştır.'],
     transferShare: ['📤 Teilen', '📤 Paylaş'],
     transferCopy: ['📋 Link kopieren', '📋 Bağlantıyı kopyala'],
     transferMail: ['✉️ Per E-Mail an mich', '✉️ Kendime e-postayla gönder'],
@@ -2297,7 +2307,7 @@
         (isA ? '' : '<button class="btn small" data-act="switch-profile" data-id="' + id + '">' + esc(t('switchTo')) + '</button>') +
         (Object.keys(db.profiles).length > 1 ? '<button class="btn small danger" data-act="delete-profile" data-id="' + id + '">' + esc(t('del')) + '</button>' : '') + '</div></div>';
     }).join('');
-    return '<h1>⚙️ ' + esc(t('settings')) + '</h1>' + transferPendingHtml() +
+    return '<h1>⚙️ ' + esc(t('settings')) + '</h1>' + transferDoneHtml() + transferPendingHtml() +
       '<div class="card section"><h2>' + esc(t('theme')) + '</h2>' + themeSeg + '</div>' +
       '<div class="card section"><h2>' + esc(t('course')) + '</h2>' + courseSeg + '</div>' +
       '<div class="card section"><h2>🎯 ' + esc(t('dailyGoal')) + '</h2><p class="muted small">' + esc(t('dailyGoalIntro')) + '</p><div class="seg">' + [5, 10, 20].map(function (g) {
@@ -2734,13 +2744,14 @@
         '<h3>' + esc(L('Sprachausgabe & Mikrofon', 'Sesli okuma ve mikrofon')) + '</h3><p>' +
           esc(L('Die Aufnahmen kommen als Dateien von derselben Seite. Fehlt eine Aufnahme, liest dein Gerät lokal mit seiner eigenen Stimme vor. Das Mikrofon wird nur benutzt, wenn du in der freiwilligen Übung „Sprechen“ darauf tippst und es erlaubst: Die Erkennung übernimmt dein Browser – je nach Browser wird die Aufnahme dafür an dessen Anbieter geschickt (z. B. Chrome an Google). Wir selbst empfangen und speichern keine Aufnahmen.',
             'Kayıtlar aynı siteden dosya olarak gelir. Bir kayıt eksikse cihazın kendi sesiyle, yerel olarak okur. Mikrofon yalnızca isteğe bağlı “Konuşma” alıştırmasında üzerine dokunup izin verirsen kullanılır: Tanıma işini tarayıcın yapar – tarayıcıya göre kayıt bunun için sağlayıcısına gönderilir (ör. Chrome’da Google’a). Biz hiçbir kayıt almıyor ve saklamıyoruz.')) + '</p>' +
-        '<h3>' + esc(L('Freiwillig: Synchronisieren mit Google', 'İsteğe bağlı: Google ile eşitleme')) + '</h3><p>' +
+        ((DT.gdrive && DT.gdrive.configured()) ? '<h3>' + esc(L('Freiwillig: Synchronisieren mit Google', 'İsteğe bağlı: Google ile eşitleme')) + '</h3><p>' +
           esc(L('Nur wenn du in den Einstellungen selbst auf „Mit Google anmelden“ tippst, lädt die Seite den Anmeldedienst von Google (accounts.google.com) und speichert deinen Lernstand – dieselben Daten wie in der Export-Datei, also auch deine eigenen Texte – als Datei in einem versteckten App-Ordner deines eigenen Google Drive. Die App bekommt dafür nur das Recht „drive.appdata“: Sie sieht ausschließlich diesen Ordner, nicht deine anderen Dateien, E-Mails oder Kontakte. Deine E-Mail-Adresse wird nur auf deinem Gerät gespeichert, damit wir anzeigen können, womit du verbunden bist. Wir betreiben keinen Server und haben keinen Zugriff auf diese Daten; verarbeitet werden sie von Google (Google Ireland Ltd. bzw. Google LLC, USA) nach dessen Datenschutzerklärung. Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO), die du jederzeit widerrufen kannst: „Abmelden und Daten bei Google löschen“ entfernt die Kopie und den Zugriff. Kinder unter 16 Jahren melden sich bitte nur mit Zustimmung der Eltern an. Ohne Anmeldung kannst du alles uneingeschränkt nutzen.',
             'Ancak Ayarlar’da kendin “Google ile giriş yap”a dokunursan site Google’ın giriş hizmetini (accounts.google.com) yükler ve öğrenme durumunu – dışa aktarma dosyasındaki verilerin aynısını, yani kendi metinlerini de – kendi Google Drive’ındaki gizli bir uygulama klasörüne dosya olarak kaydeder. Uygulama bunun için yalnızca “drive.appdata” iznini alır: Sadece bu klasörü görür; diğer dosyalarını, e-postalarını ya da kişilerini göremez. E-posta adresin, neye bağlı olduğunu gösterebilmek için yalnızca cihazında saklanır. Bizim bir sunucumuz yok ve bu verilere erişimimiz yok; veriler Google (Google Ireland Ltd. ya da Google LLC, ABD) tarafından, onun gizlilik politikasına göre işlenir. Hukuki dayanak senin açık rızandır (AB Genel Veri Koruma Tüzüğü GDPR, md. 6/1-a); onayını istediğin zaman geri alabilirsin: “Çıkış yap ve Google’daki verileri sil” kopyayı ve erişimi kaldırır. 16 yaşından küçükler lütfen yalnızca anne ya da babasının onayıyla giriş yapsın. Giriş yapmadan da her şeyi sınırsız kullanabilirsin.')) +
-          ' ' + ext('https://policies.google.com/privacy', L('Datenschutzerklärung von Google', 'Google gizlilik politikası')) + '</p>' +
+          ' ' + ext('https://policies.google.com/privacy', L('Datenschutzerklärung von Google', 'Google gizlilik politikası')) + '</p>' : '') +
         '<h3>' + esc(L('Was es hier nicht gibt', 'Burada olmayanlar')) + '</h3><p>' +
-          esc(L('Keine Cookies, keine Analyse- oder Tracking-Dienste, keine Werbung, keine Pflicht-Anmeldung, keine externen Schriftarten. Skripte von fremden Servern nur, wenn du freiwillig die Google-Synchronisierung nutzt.',
-            'Çerez yok, analiz ya da takip hizmeti yok, reklam yok, zorunlu üyelik yok, dış yazı tipi yok. Başka sunuculardan betik yalnızca isteğe bağlı Google eşitlemesini kullanırsan yüklenir.')) + '</p>' +
+          esc((DT.gdrive && DT.gdrive.configured()) ? L('Keine Cookies, keine Analyse- oder Tracking-Dienste, keine Werbung, keine Pflicht-Anmeldung, keine externen Schriftarten. Skripte von fremden Servern nur, wenn du freiwillig die Google-Synchronisierung nutzt.',
+            'Çerez yok, analiz ya da takip hizmeti yok, reklam yok, zorunlu üyelik yok, dış yazı tipi yok. Başka sunuculardan betik yalnızca isteğe bağlı Google eşitlemesini kullanırsan yüklenir.') : L('Keine Cookies, keine Analyse- oder Tracking-Dienste, keine Werbung, keine Anmeldung, keine externen Schriftarten oder Skripte von fremden Servern.',
+            'Çerez yok, analiz ya da takip hizmeti yok, reklam yok, üyelik yok, başka sunuculardan yazı tipi ya da betik yüklenmiyor.')) + '</p>' +
         '<h3>' + esc(L('Deine Rechte', 'Hakların')) + '</h3><p>' +
           esc(L('Da wir selbst nichts auf Servern speichern, kannst du alle Daten jederzeit selbst einsehen (Export) und löschen. Für die Daten bei GitHub gilt deren Datenschutzerklärung. Du hast außerdem das Recht, dich bei einer Datenschutz-Aufsichtsbehörde zu beschweren.',
             'Biz sunucuda hiçbir şey saklamadığımız için tüm verilerini istediğin zaman kendin görebilir (dışa aktarma) ve silebilirsin. GitHub’daki veriler için onların gizlilik bildirimi geçerlidir. Ayrıca bir veri koruma denetim makamına şikâyette bulunma hakkın var.')) + '</p>' +
@@ -2875,7 +2886,11 @@
     if (parseHash().page === 'transfer') {   // Link vom anderen Gerät: Code sofort aus der Adresszeile nehmen, dann prüfen lassen
       var tcode = parseHash().a || '';
       try { history.replaceState(null, '', transferBase() + '#/settings'); } catch (e) { location.hash = '#/settings'; }
-      receiveTransfer(tcode).then(function (found) { if (found && parseHash().page === 'settings') { render(); window.scrollTo(0, 0); } });
+      receiveTransfer(tcode).then(function (found) {
+        if (!found) return;
+        if (Object.keys(db.profiles).length === 1 && !player && !wst) { applyTransfer(); window.scrollTo(0, 0); return; }   // nur ein Profil → ohne Rückfrage zusammenführen (Sicherung vorher, nichts wird gelöscht)
+        if (parseHash().page === 'settings') { render(); window.scrollTo(0, 0); }
+      });
     }
     if (K.manifest && !contentReady()) return;   // ADR-15: Lade- bzw. Fehlerkarte gezeigt; render() folgt nach dem Laden
     var r = parseHash(), active = r.page, inner;
@@ -3079,6 +3094,8 @@
       }
       case 'export': doExport(); break;
       case 'transfer-make': makeTransfer(); break;
+      case 'transfer-back': makeTransfer('transfer-out-back'); break;
+      case 'transfer-done-close': transferDone = null; render(); break;
       case 'transfer-copy': copyTransfer(); break;
       case 'transfer-share': shareTransfer(); break;
       case 'transfer-check': checkPastedTransfer(); break;
@@ -3394,21 +3411,22 @@
   }
   function transferCardHtml() {
     function steps(pre) { var o = '<ol class="guide-steps">'; for (var i = 1; i <= 4; i++) o += '<li>' + esc(t(pre + i)) + '</li>'; return o + '</ol>'; }
-    return '<div class="card section" id="transfer-card"><h2>🔄 ' + esc(t('transferTitle')) + '</h2><p class="muted small">' + esc(t('transferIntro')) + '</p>' +
-      '<details class="guide"><summary class="btn">' + esc(t('guideToPc')) + '</summary>' + steps('guidePc') + '</details>' +
-      '<details class="guide"><summary class="btn">' + esc(t('guideToPhone')) + '</summary>' + steps('guideLap') + '</details>' +
-      '<p class="muted small">' + esc(t('guideNote')) + '</p><p class="muted small">' + esc(t('guideFile')) + '</p>' +
+    return '<div class="card section" id="transfer-card"><h2>🔄 ' + esc(t('transferTitle')) + '</h2>' +
+      '<ol class="guide-steps"><li>' + esc(t('transferSteps1')) + '</li><li>' + esc(t('transferSteps2')) + '</li><li>' + esc(t('transferSteps3')) + '</li></ol>' +
       (DT.writes.size(prof()) ? '<p class="small">✍️ ' + esc(t('transferHasTexts')) + '</p>' : '') +
       '<div class="btn-row"><button class="btn primary" data-act="transfer-make">' + esc(t('transferMake')) + '</button></div>' +
       '<div id="transfer-out" aria-live="polite"></div>' +
+      '<details class="guide"><summary class="btn small">' + esc(t('transferMoreHelp')) + '</summary><p class="muted small">' + esc(t('transferIntro')) + '</p>' +
+        '<h3>' + esc(t('guideToPc')) + '</h3>' + steps('guidePc') + '<h3>' + esc(t('guideToPhone')) + '</h3>' + steps('guideLap') +
+        '<p class="muted small">' + esc(t('guideNote')) + '</p><p class="muted small">' + esc(t('guideFile')) + '</p></details>' +
       '<h3>' + esc(t('transferPaste')) + '</h3>' +
       '<textarea class="input" id="transfer-in" rows="3" spellcheck="false" autocomplete="off" aria-label="' + esc(t('transferPaste')) + '" placeholder="' + esc(t('transferPastePh')) + '"></textarea>' +
       '<div class="btn-row"><button class="btn" data-act="transfer-check">' + esc(t('transferCheck')) + '</button></div>' +
       '<p class="muted small">' + esc(t('transferPrivacy')) + '</p></div>';
   }
   function transferBase() { return location.href.replace(/#.*$/, ''); }
-  function makeTransfer() {
-    var out = document.getElementById('transfer-out');
+  function makeTransfer(outId) {
+    var out = document.getElementById(outId || 'transfer-out');
     DT.storage.packTransfer(prof(), APP_VERSION).then(function (code) {
       var link = transferBase() + '#/transfer/' + code, body = t('transferMailBody') + '\n\n' + link;
       var mail = 'mailto:?subject=' + encodeURIComponent(t('transferMailSubject')) + '&body=' + encodeURIComponent(body);
@@ -3419,12 +3437,16 @@
         (mail.length <= 1900 ? '<a class="btn" href="' + esc(mail) + '">' + esc(t('transferMail')) + '</a>' : '') + '</div>' +
         (mail.length <= 1900 ? '' : '<p class="muted small">' + esc(t('transferMailLong')) + '</p>');
       var ta = out.querySelector('#transfer-link'); ta.value = link; ta.setAttribute('data-body', body);
+      // direkt weiter: Handy → Teilen-Fenster, PC → Link kopieren (Kasten und Knöpfe bleiben als Ausweg sichtbar)
+      var touch = window.matchMedia && matchMedia('(pointer: coarse)').matches;
+      if (touch && typeof navigator.share === 'function') shareTransfer();
+      else copyTransfer(true);
     }, function () { toast(t('importFail')); });
   }
   function transferLinkBox() { return document.getElementById('transfer-link'); }
-  function copyTransfer() {
+  function copyTransfer(auto) {
     var box = transferLinkBox(); if (!box) return;
-    var done = function () { toast(t('transferCopied')); };
+    var done = function () { toast(t(auto ? 'transferLinkCopied' : 'transferCopied')); };
     var fallback = function () { box.focus(); box.select(); try { if (document.execCommand('copy')) done(); } catch (e) { /* Nutzer kopiert von Hand */ } };
     if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(box.value).then(done, fallback); else fallback();
   }
@@ -3436,13 +3458,24 @@
     var inp = document.getElementById('transfer-in');
     receiveTransfer(inp ? inp.value : '').then(function (found) { if (found) { render(); window.scrollTo(0, 0); } });
   }
+  var transferDone = null;   // { pid, c } – nach dem Übernehmen: „Zurückschicken“ anbieten
   function applyTransfer() {
     if (!pendingTransfer) return;
     if (pendingTransfer.pid !== db.active) { pendingTransfer = null; render(); return; }
     var r = DT.storage.importData(prof(), pendingTransfer.data, today(), todayKey());
     pendingTransfer = null;
     if (!r.ok) { toast(t(r.error === 'newer' ? 'importNewer' : 'importFail')); render(); return; }
-    commitImport(r);
+    var c = countChanged(prof(), r.profile), other = otherChanged(prof(), r.profile);
+    transferDone = { pid: db.active, c: c };
+    if (c > 0 || other) commitImport(r); else render();
+  }
+  function transferDoneHtml() {
+    if (!transferDone || transferDone.pid !== db.active) { transferDone = null; return ''; }
+    return '<div class="card section" id="transfer-done" role="status"><h2>' + esc(t('transferDoneTitle')) + '</h2>' +
+      '<p>' + esc(transferDone.c > 0 ? t('transferDoneNew', { c: transferDone.c }) : t('transferDoneSame')) + '</p>' +
+      '<p class="muted small">' + esc(t('transferSendBack')) + '</p>' +
+      '<div class="btn-row"><button class="btn primary" data-act="transfer-back">' + esc(t('transferBackBtn')) + '</button>' +
+      '<button class="btn" data-act="transfer-done-close">OK</button></div><div id="transfer-out-back" aria-live="polite"></div></div>';
   }
 
   /* ---------- Optional: Synchronisieren mit dem eigenen Google-Konto (js/gdrive.js) ----------
