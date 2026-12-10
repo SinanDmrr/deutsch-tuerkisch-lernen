@@ -7,6 +7,10 @@
  *   1 → 2  Fortschritt hing an der Position („thema#3“), jetzt an der festen Aufgaben-ID („thema.4“)
  *   2 → 3  pro Profil: srs, skip, place, badges, daily (Startwert aus Zeitstempeln), offene Fehler → SRS
  *   3 → 4  pro Profil: leeres Feld writes = { de:{}, tr:{} } für eigene Texte der Schreibaufgaben (ADR-13), rein additiv
+ *   (ohne Schema-Wechsel) optionales Feld resets = { de: ms, tr: ms }: Zeitpunkt „Kurs zurücksetzen“. Fehlt es, gab es
+ *          keinen Reset – darum braucht es keinen Migrationsschritt. Beim Zusammenführen (Datei, Link, Google-Sync) gilt
+ *          der spätere Reset beider Seiten, und Einträge des Kurses von VOR dem Reset werden verworfen – sonst holte ein
+ *          anderes Gerät den zurückgesetzten Fortschritt sofort wieder zurück (applyResets).
  */
 (function (DT) {
   'use strict';
@@ -158,6 +162,24 @@
     return n;
   }
 
+  /** Reset-Zeitpunkte anwenden (siehe Kopf): prog/skip/place mit Zeitstempel vor dem Reset, srs mit last vor dem
+   *  Reset-Tag und Einträge ohne Zeitstempel (älter als jede Zeitangabe) fallen weg. Eigene Texte regelt DT.writes
+   *  (archiveCourse). Idempotent. VERÄNDERT p. */
+  function applyResets(p) {
+    if (!obj(p) || !obj(p.resets)) return p;
+    var num = function (x) { return typeof x === 'number' && isFinite(x); };
+    var ts = function (v) { return num(v) ? v : (obj(v) && num(v.t) ? v.t : 0); };
+    each(p.resets, function (c, R) {
+      if (COURSES.indexOf(c) < 0 || !num(R) || R <= 0) return;
+      var day = DT.time.dayNum(R);
+      if (obj(p.prog) && obj(p.prog[c])) each(p.prog[c], function (id, r) { if (ts(r) < R) delete p.prog[c][id]; });
+      if (obj(p.skip) && obj(p.skip[c])) each(p.skip[c], function (id, r) { if (ts(r) < R) delete p.skip[c][id]; });
+      if (obj(p.srs) && obj(p.srs[c])) each(p.srs[c], function (id, r) { if (!Array.isArray(r) || !num(r[2]) || r[2] < day) delete p.srs[c][id]; });
+      if (obj(p.place) && obj(p.place[c]) && ts(p.place[c]) < R) delete p.place[c];
+    });
+    return p;
+  }
+
   /** Zwei Profile zusammenführen (ADR-1). Rein, gibt ein neues Profil zurück. Beide sollten Schema 4 haben.
    *  prog: neueres t gewinnt · srs: größeres last, bei Gleichstand mehr reps · daily.log: je Tag Maximum
    *  (Ziel des Tages aus cur) · daily.goal bleibt · skip/badges: Vereinigung, früherer Zeitstempel ·
@@ -173,6 +195,7 @@
     out.badges = mergeMap(out.badges, inc.badges, pickEarlier);
     out.place = mergeMap(out.place, inc.place, pickLater);
     out.last = mergeMap(out.last, inc.last, function (a, b) { return Math.max(a || 0, b || 0); });
+    if (obj(inc.resets) || obj(out.resets)) out.resets = mergeMap(out.resets, inc.resets, function (a, b) { return Math.max(a || 0, b || 0); });
     // Eigene Texte: eigene Regel, sonst würde die Zeile „unbekannte Felder“ unten sie verwerfen, sobald beide Seiten writes haben
     if (obj(inc.writes)) {
       out.writes = byCourse(out.writes, inc.writes, function (a, b) { return mergeMap(a, b, DT.writes.pick); });
@@ -184,7 +207,7 @@
       each(d, function (k, v) { if (k !== 'goal' && k !== 'log') out.daily[k] = v; });
     }
     each(inc, function (k, v) { if (!(k in out)) out[k] = clone(v); });
-    return out;
+    return applyResets(out);
   }
 
   /* ---------- Export / Import ---------- */
@@ -236,6 +259,7 @@
       return r === true ? r : undefined;
     }) || {};
     if ('writes' in inc) inc.writes = DT.writes.sanitize(inc.writes, cap);
+    if ('resets' in inc) inc.resets = courses(inc.resets, function (x) { return num(x) && x > 0 ? Math.min(x, (today + 1) * 86400000) : undefined; });
     if ('last' in inc) inc.last = courses(inc.last, function (x) { return num(x) ? cap(x) : undefined; });
     if ('daily' in inc) {
       if (!obj(inc.daily)) delete inc.daily;
@@ -368,6 +392,7 @@
     migrate: migrate,
     migrateProfile: migrateProfile,
     mergeProfile: mergeProfile,
+    applyResets: applyResets,
     exportData: exportData,
     importData: importData,
     packTransfer: packTransfer,

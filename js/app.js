@@ -9,7 +9,7 @@
   var LEGACY_KEYS = ['kopru.v1'];    // frühere Schlüssel, werden einmalig übernommen
   var DT = window.DT;
   var SCHEMA = DT.storage.SCHEMA;    // Version des Speicherformats (Migrationen nur in js/core/storage.js)
-  var APP_VERSION = '2026-12-10.2';  // bei jedem Release erhöhen (auch in index.html ?v=…)
+  var APP_VERSION = '2026-12-10.3';  // bei jedem Release erhöhen (auch in index.html ?v=…)
   var LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
   var app = document.getElementById('app');
 
@@ -476,6 +476,28 @@
     resetAlsoTexts: ['Auch meine Texte dieses Kurses löschen', 'Bu kurstaki metinlerimi de sil'],
     resetKeepsTexts: ['Deine eigenen Texte bleiben erhalten, wenn das Kästchen leer ist.', 'Kutu boş kalırsa kendi metinlerin silinmez.'],
     confirmResetTexts: ['Fortschritt UND alle eigenen Texte dieses Kurses löschen?', 'Bu kurstaki ilerleme VE tüm metinlerin silinsin mi?'],
+    syncTitle: ['Mit Google-Konto synchronisieren', 'Google hesabıyla eşitle'],
+    syncIntro: ['Lernst du am Handy und am PC? Melde dich auf beiden Geräten mit demselben Google-Konto an – dein Lernstand wird dann automatisch abgeglichen. Freiwillig: Ohne Anmeldung funktioniert alles wie bisher.', 'Hem telefonda hem bilgisayarda mı çalışıyorsun? İki cihazda da aynı Google hesabıyla giriş yap – öğrenme durumun kendiliğinden eşitlenir. Tamamen isteğe bağlı: Giriş yapmadan da her şey eskisi gibi çalışır.'],
+    syncSignIn: ['Mit Google anmelden', 'Google ile giriş yap'],
+    syncPrivacy: ['Gespeichert wird nur dein Lernstand (wie beim Export, inkl. eigener Texte) – in einem versteckten App-Ordner in deinem eigenen Google Drive. Die App darf nur diesen Ordner sehen, nicht deine anderen Dateien. Wir haben keinen Server und sehen deine Daten nicht. Für Kinder und Jugendliche: Bitte nur mit Erlaubnis der Eltern anmelden.', 'Yalnızca öğrenme durumun saklanır (dışa aktarmadaki gibi, kendi metinlerin dahil) – kendi Google Drive’ındaki gizli bir uygulama klasöründe. Uygulama sadece bu klasörü görebilir, diğer dosyalarını göremez. Bizim bir sunucumuz yok, verilerini görmüyoruz. Çocuklar ve gençler: Lütfen yalnızca anne ya da babandan izin alarak giriş yap.'],
+    syncLinked: ['Verbunden mit {e}', '{e} hesabına bağlı'],
+    syncOtherProfile: ['Die Synchronisierung gehört zum Profil „{n}“. Wechsle zu diesem Profil, um abzugleichen.', 'Eşitleme “{n}” profiline ait. Eşitlemek için bu profile geç.'],
+    syncLast: ['Zuletzt abgeglichen: {d}', 'Son eşitleme: {d}'],
+    syncNever: ['Noch nicht abgeglichen.', 'Henüz eşitlenmedi.'],
+    syncNow: ['🔄 Jetzt synchronisieren', '🔄 Şimdi eşitle'],
+    syncBusy: ['Wird abgeglichen …', 'Eşitleniyor …'],
+    syncDone: ['Lernstand abgeglichen ✔', 'Öğrenme durumu eşitlendi ✔'],
+    syncNeedTap: ['Tippe auf „Jetzt synchronisieren“, um mit deinem Google-Konto abzugleichen.', 'Google hesabınla eşitlemek için “Şimdi eşitle”ye dokun.'],
+    syncIconTitle: ['Mit Google synchronisieren', 'Google ile eşitle'],
+    syncFail: ['Abgleich gerade nicht möglich (offline oder Google nicht erreichbar). Dein Stand hier bleibt gespeichert.', 'Şu an eşitlenemiyor (internet yok ya da Google’a ulaşılamıyor). Buradaki durumun kayıtlı kalıyor.'],
+    syncDenied: ['Anmeldung abgebrochen.', 'Giriş iptal edildi.'],
+    syncNewer: ['In deinem Google-Konto liegt ein Stand aus einer neueren Version. Bitte lade die Seite neu (Strg+F5).', 'Google hesabındaki durum daha yeni bir sürümden. Lütfen sayfayı yenile (Ctrl+F5).'],
+    syncFound: ['In deinem Google-Konto liegt schon ein Lernstand ({n} Einträge). Er wird mit dem Profil „{p}“ zusammengeführt: Pro Aufgabe gilt der neuere Stand, nichts wird gelöscht. Vorher wird hier eine Sicherung angelegt.', 'Google hesabında zaten bir öğrenme durumu var ({n} kayıt). “{p}” profiliyle birleştirilecek: Her görev için daha yeni olan durum geçerli olur, hiçbir şey silinmez. Önce burada bir yedek alınır.'],
+    syncSignOut: ['Abmelden', 'Çıkış yap'],
+    syncDelete: ['Abmelden und Daten bei Google löschen', 'Çıkış yap ve Google’daki verileri sil'],
+    syncDeleteAsk: ['Kopie bei Google löschen?', 'Google’daki kopya silinsin mi?'],
+    syncSignedOut: ['Abgemeldet. Dein Lernstand bleibt auf diesem Gerät.', 'Çıkış yapıldı. Öğrenme durumun bu cihazda kalıyor.'],
+    syncDeleted: ['Abgemeldet und Kopie bei Google gelöscht. Dein Lernstand bleibt auf diesem Gerät.', 'Çıkış yapıldı ve Google’daki kopya silindi. Öğrenme durumun bu cihazda kalıyor.'],
     transferHasTexts: ['Der Code enthält auch deine eigenen Texte aus der Schreibwerkstatt.', 'Kod, yazma atölyesindeki kendi metinlerini de içerir.'],
     writeImportOver: ['Übernommen. Hinweis: Deine eigenen Texte brauchen jetzt mehr Platz als vorgesehen – lösche bei Gelegenheit alte Texte.', 'Aktarıldı. Not: Kendi metinlerin artık öngörülenden fazla yer kaplıyor – fırsat bulunca eski metinleri sil.'],
     loading: ['Lädt …', 'Yükleniyor …'],
@@ -582,7 +604,7 @@
     if (storageBroken && !db.active) return false;
     var ok = false;
     try { ok = DT.storage.save(localStorage, db, APP_VERSION); } catch (e) { ok = false; }
-    if (ok) { saveFailed = false; return true; }
+    if (ok) { saveFailed = false; if (typeof syncSoon === 'function') syncSoon(); return true; }
     saveFailed = true;
     var b = document.getElementById('save-banner'); if (!b && app) render();
     return false;
@@ -1170,6 +1192,7 @@
           '<span class="spacer"></span>' +
           '<button class="pill-btn" data-act="toggle-course" title="' + esc(t('courseToggle')) + ' → ' + esc(other.label) + '">' +
             '<span aria-hidden="true">⇄</span>' + flag(other.id) + '<span class="pb-label">' + esc(other.label) + '</span></button>' +
+          syncIconHtml() +
           '<a class="icon-btn only-mobile" href="#/settings" aria-label="' + esc(t('settings')) + '"' + (active === 'settings' ? ' aria-current="page"' : '') + '>⚙️</a>' +
           '<button class="icon-btn" data-act="toggle-theme" title="' + esc(t('themeToggle')) + '" aria-label="' + esc(t('themeToggle')) + '">' + (currentThemeIsDark() ? '☀️' : '🌙') + '</button>' +
         '</div>' +
@@ -2284,7 +2307,7 @@
       '<div class="card section"><h2>' + esc(t('profiles')) + '</h2><p class="muted small">' + esc(t('profilesIntro')) + '</p>' + profiles +
         '<form class="inline-form" data-form="new-profile"><input class="input" name="name" maxlength="30" placeholder="' + esc(t('namePh')) + '" required><button class="btn" type="submit">+ ' + esc(t('newProfile')) + '</button></form></div>' +
       '<div class="card section"><h2>🔊 ' + esc(t('voiceTitle')) + '</h2>' + voiceSettingsHtml() + '</div>' +
-      transferCardHtml() +
+      syncCardHtml() + transferCardHtml() +
       '<div class="card section"><h2>' + esc(t('data')) + '</h2><p class="muted small">' + esc(t('storageNote')) + '</p>' + storageUseHtml() + '<div class="btn-row">' +
         '<button class="btn" data-act="export">' + esc(t('exportBtn')) + '</button>' +
         '<label class="btn" style="cursor:pointer">' + esc(t('importBtn')) + '<input type="file" accept="application/json,.json" data-act="import" hidden></label></div>' +
@@ -2614,7 +2637,7 @@
    * Quelle der Angaben: eigene Recherche (Stand siehe LEGAL_DATE) + CREDITS.md im Repo.
    * Stimmen-Lizenzen kommen live aus audio/manifest.json (licenses), das die Audio-Erzeugung
    * bei jedem Durchlauf aus der offiziellen MODEL_CARD jeder Stimme liest. */
-  var LEGAL_DATE = '2026-11-18';
+  var LEGAL_DATE = '2026-12-10';
   var REPO = 'https://github.com/SinanDmrr/deutsch-tuerkisch-lernen';
   var VOICE_FALLBACK = {   // nur bis das erste manifest mit „licenses“ da ist
     'de_DE-kerstin-low': { license: 'CC0', dataset: 'https://github.com/rhasspy/dataset-voice-kerstin', card: 'https://huggingface.co/rhasspy/piper-voices/blob/v1.0.0/de/de_DE/kerstin/low/MODEL_CARD' },
@@ -2711,9 +2734,13 @@
         '<h3>' + esc(L('Sprachausgabe & Mikrofon', 'Sesli okuma ve mikrofon')) + '</h3><p>' +
           esc(L('Die Aufnahmen kommen als Dateien von derselben Seite. Fehlt eine Aufnahme, liest dein Gerät lokal mit seiner eigenen Stimme vor. Das Mikrofon wird nur benutzt, wenn du in der freiwilligen Übung „Sprechen“ darauf tippst und es erlaubst: Die Erkennung übernimmt dein Browser – je nach Browser wird die Aufnahme dafür an dessen Anbieter geschickt (z. B. Chrome an Google). Wir selbst empfangen und speichern keine Aufnahmen.',
             'Kayıtlar aynı siteden dosya olarak gelir. Bir kayıt eksikse cihazın kendi sesiyle, yerel olarak okur. Mikrofon yalnızca isteğe bağlı “Konuşma” alıştırmasında üzerine dokunup izin verirsen kullanılır: Tanıma işini tarayıcın yapar – tarayıcıya göre kayıt bunun için sağlayıcısına gönderilir (ör. Chrome’da Google’a). Biz hiçbir kayıt almıyor ve saklamıyoruz.')) + '</p>' +
+        '<h3>' + esc(L('Freiwillig: Synchronisieren mit Google', 'İsteğe bağlı: Google ile eşitleme')) + '</h3><p>' +
+          esc(L('Nur wenn du in den Einstellungen selbst auf „Mit Google anmelden“ tippst, lädt die Seite den Anmeldedienst von Google (accounts.google.com) und speichert deinen Lernstand – dieselben Daten wie in der Export-Datei, also auch deine eigenen Texte – als Datei in einem versteckten App-Ordner deines eigenen Google Drive. Die App bekommt dafür nur das Recht „drive.appdata“: Sie sieht ausschließlich diesen Ordner, nicht deine anderen Dateien, E-Mails oder Kontakte. Deine E-Mail-Adresse wird nur auf deinem Gerät gespeichert, damit wir anzeigen können, womit du verbunden bist. Wir betreiben keinen Server und haben keinen Zugriff auf diese Daten; verarbeitet werden sie von Google (Google Ireland Ltd. bzw. Google LLC, USA) nach dessen Datenschutzerklärung. Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO), die du jederzeit widerrufen kannst: „Abmelden und Daten bei Google löschen“ entfernt die Kopie und den Zugriff. Kinder unter 16 Jahren melden sich bitte nur mit Zustimmung der Eltern an. Ohne Anmeldung kannst du alles uneingeschränkt nutzen.',
+            'Ancak Ayarlar’da kendin “Google ile giriş yap”a dokunursan site Google’ın giriş hizmetini (accounts.google.com) yükler ve öğrenme durumunu – dışa aktarma dosyasındaki verilerin aynısını, yani kendi metinlerini de – kendi Google Drive’ındaki gizli bir uygulama klasörüne dosya olarak kaydeder. Uygulama bunun için yalnızca “drive.appdata” iznini alır: Sadece bu klasörü görür; diğer dosyalarını, e-postalarını ya da kişilerini göremez. E-posta adresin, neye bağlı olduğunu gösterebilmek için yalnızca cihazında saklanır. Bizim bir sunucumuz yok ve bu verilere erişimimiz yok; veriler Google (Google Ireland Ltd. ya da Google LLC, ABD) tarafından, onun gizlilik politikasına göre işlenir. Hukuki dayanak senin açık rızandır (AB Genel Veri Koruma Tüzüğü GDPR, md. 6/1-a); onayını istediğin zaman geri alabilirsin: “Çıkış yap ve Google’daki verileri sil” kopyayı ve erişimi kaldırır. 16 yaşından küçükler lütfen yalnızca anne ya da babasının onayıyla giriş yapsın. Giriş yapmadan da her şeyi sınırsız kullanabilirsin.')) +
+          ' ' + ext('https://policies.google.com/privacy', L('Datenschutzerklärung von Google', 'Google gizlilik politikası')) + '</p>' +
         '<h3>' + esc(L('Was es hier nicht gibt', 'Burada olmayanlar')) + '</h3><p>' +
-          esc(L('Keine Cookies, keine Analyse- oder Tracking-Dienste, keine Werbung, keine Anmeldung, keine externen Schriftarten oder Skripte von fremden Servern.',
-            'Çerez yok, analiz ya da takip hizmeti yok, reklam yok, üyelik yok, başka sunuculardan yazı tipi ya da betik yüklenmiyor.')) + '</p>' +
+          esc(L('Keine Cookies, keine Analyse- oder Tracking-Dienste, keine Werbung, keine Pflicht-Anmeldung, keine externen Schriftarten. Skripte von fremden Servern nur, wenn du freiwillig die Google-Synchronisierung nutzt.',
+            'Çerez yok, analiz ya da takip hizmeti yok, reklam yok, zorunlu üyelik yok, dış yazı tipi yok. Başka sunuculardan betik yalnızca isteğe bağlı Google eşitlemesini kullanırsan yüklenir.')) + '</p>' +
         '<h3>' + esc(L('Deine Rechte', 'Hakların')) + '</h3><p>' +
           esc(L('Da wir selbst nichts auf Servern speichern, kannst du alle Daten jederzeit selbst einsehen (Export) und löschen. Für die Daten bei GitHub gilt deren Datenschutzerklärung. Du hast außerdem das Recht, dich bei einer Datenschutz-Aufsichtsbehörde zu beschweren.',
             'Biz sunucuda hiçbir şey saklamadığımız için tüm verilerini istediğin zaman kendin görebilir (dışa aktarma) ve silebilirsin. GitHub’daki veriler için onların gizlilik bildirimi geçerlidir. Ayrıca bir veri koruma denetim makamına şikâyette bulunma hakkın var.')) + '</p>' +
@@ -3047,7 +3074,7 @@
       case 'switch-profile': db.active = el.getAttribute('data-id'); save(); player = null; render(); break;
       case 'delete-profile': {
         var pid = el.getAttribute('data-id'), pn = db.profiles[pid].name || '—';
-        if (armed(el, t('confirmDelete', { n: pn }))) { backupNow(); placeDropFor(pid); delete db.profiles[pid]; if (db.active === pid) db.active = Object.keys(db.profiles)[0]; save(); render(); }
+        if (armed(el, t('confirmDelete', { n: pn }))) { backupNow(); placeDropFor(pid); delete db.profiles[pid]; if (db.active === pid) db.active = Object.keys(db.profiles)[0]; var scf = syncCfg(); if (scf && scf.pid === pid) { GD.signOut(); syncSetCfg(null); } save(); render(); }
         break;
       }
       case 'export': doExport(); break;
@@ -3056,6 +3083,12 @@
       case 'transfer-share': shareTransfer(); break;
       case 'transfer-check': checkPastedTransfer(); break;
       case 'transfer-merge': applyTransfer(); break;
+      case 'sync-link': syncLink(); break;
+      case 'sync-now': syncState.err = ''; syncRun(true); break;
+      case 'sync-confirm': syncState.confirm = null; syncRun(true, true); break;
+      case 'sync-cancel': syncState.confirm = null; syncUnlink(false); break;
+      case 'sync-out': syncUnlink(false); break;
+      case 'sync-wipe': if (armed(el, t('syncDeleteAsk'))) syncUnlink(true); break;
       case 'transfer-cancel': pendingTransfer = null; render(); break;
       case 'voice-gender': if (!el.disabled) {
         db.voiceGender = el.getAttribute('data-v'); db.voices = db.voices || {}; delete db.voices[course().tts]; save(); render();
@@ -3093,7 +3126,9 @@
         el.setAttribute('data-wipe', String(wipeT));
         if (armed(el, t(wipeT ? 'confirmResetTexts' : 'confirmReset'))) {
           backupNow(); var pr3 = ensureProfile(prof()), cr = courseId();
-          pr3.prog[cr] = {}; if (pr3.srs) pr3.srs[cr] = {}; if (pr3.skip) pr3.skip[cr] = {}; if (pr3.place) delete pr3.place[cr]; placeDropFor(db.active, cr);
+          pr3.prog[cr] = {}; if (pr3.srs) pr3.srs[cr] = {};
+          if (!pr3.resets || typeof pr3.resets !== 'object') pr3.resets = {};
+          pr3.resets[cr] = Date.now();   // damit Zusammenführen (Sync, Link, Datei) den alten Stand nicht zurückholt if (pr3.skip) pr3.skip[cr] = {}; if (pr3.place) delete pr3.place[cr]; placeDropFor(db.active, cr);
           if (wipeT) DT.writes.removeCourse(pr3, cr); else DT.writes.archiveCourse(pr3, cr, Date.now());
           save(); player = null; wst = null; render();
         }
@@ -3410,6 +3445,150 @@
     commitImport(r);
   }
 
+  /* ---------- Optional: Synchronisieren mit dem eigenen Google-Konto (js/gdrive.js) ----------
+   * Gilt für EIN Profil (sync.pid). Ablauf: Stand aus Google Drive holen → wie eine Importdatei zusammenführen
+   * (importData: pro Eintrag der neuere Stand, Resets, nichts geht verloren) → Ergebnis lokal speichern → hochladen.
+   * Während einer Übung/Schreibaufgabe wird nicht abgeglichen (der Player hält Verweise auf das Profil), sondern danach.
+   * Ohne gültigen Token (neuer Tab, > 1 h) braucht es einen Tipp – Google öffnet dann kurz ein Fenster. */
+  var SYNC_KEY = 'dt-sync', GD = DT.gdrive;
+  var syncState = { busy: false, err: '', confirm: null, timer: 0, dirty: false, deferred: false };
+  function syncCfg() { try { var c = JSON.parse(rawGet(SYNC_KEY) || 'null'); return c && c.pid ? c : null; } catch (e) { return null; } }
+  function syncSetCfg(c) { if (c) rawSet(SYNC_KEY, JSON.stringify(c)); else { try { localStorage.removeItem(SYNC_KEY); } catch (e) { /* egal */ } } }
+  function syncOn() { return !!(GD && GD.configured()); }
+  function syncMine() { var c = syncCfg(); return !!(c && syncOn() && c.pid === db.active && db.profiles[c.pid]); }
+  function syncBlocked() {   // Übung/Schreiben offen → später
+    var r = parseHash();
+    return !!(player || wst || r.page === 'write' || r.page === 'placement');
+  }
+  function syncMsg(e) {
+    var m = e && e.message || '';
+    return m === 'newer' ? 'syncNewer' : (/denied|popup|access_denied|popup_closed/.test(m) ? 'syncDenied' : 'syncFail');
+  }
+  function syncRefreshUi() {
+    var r = parseHash();
+    if (r.page === 'settings') { render(); return; }
+    var b = document.getElementById('sync-ico'); if (b) b.outerHTML = syncIconHtml();
+  }
+  /** Ein Abgleich. interactive = aus einem Klick (darf Google-Fenster öffnen). Bis zum ersten erfolgreichen Abgleich
+   *  (cfg.ok) wird gefragt, bevor ein vorhandener Cloud-Stand in ein Profil mit eigenen Daten gemischt wird –
+   *  außer force (Klick auf „Zusammenführen“). */
+  function syncRun(interactive, force) {
+    var c = syncCfg();
+    if (!c || !syncMine() || syncState.busy || newerData || readOnly) return Promise.resolve(false);
+    if (syncBlocked()) { syncState.deferred = true; return Promise.resolve(false); }
+    if (!GD.hasToken()) {
+      if (!interactive) return Promise.resolve(false);
+      syncState.busy = true; syncRefreshUi();
+      return GD.signIn(c.email).then(function () { syncState.busy = false; return syncRun(false, force); },
+        function (e) { syncState.busy = false; syncState.err = syncMsg(e); syncRefreshUi(); toast(t(syncState.err)); return false; });
+    }
+    syncState.busy = true; syncState.err = ''; syncState.dirty = false; syncRefreshUi();
+    var pid = c.pid;
+    return GD.download().then(function (remote) {
+      if (syncCfg() === null || db.active !== pid || !db.profiles[pid]) throw new Error('gone');
+      if (syncBlocked()) { syncState.deferred = true; throw new Error('later'); }
+      var cur = db.profiles[pid], merged = cur;
+      if (remote && remote.data) {
+        var r = DT.storage.importData(cur, remote.data, today(), todayKey());
+        if (!r.ok) throw new Error(r.error === 'newer' ? 'newer' : 'format');
+        merged = r.profile;
+        var changed = JSON.stringify(merged) !== JSON.stringify(cur);
+        if (changed && !c.ok && !force && countEntries(cur) > 0) {   // erstes Verbinden, beide Seiten haben Daten → fragen
+          syncState.confirm = { pid: pid, n: countEntries(remote.data.profile) };
+          throw new Error('confirm');
+        }
+        if (changed) {
+          backupNow(); db.profiles[pid] = merged;
+          if (!save()) { db.profiles[pid] = cur; save(); throw new Error('save'); }
+        }
+      }
+      var out = DT.storage.exportData(merged, APP_VERSION), same = remote && remote.data && remote.data.profile &&
+        JSON.stringify(remote.data.profile) === JSON.stringify(out.profile);
+      return (same ? Promise.resolve(remote.id) : GD.upload(remote && remote.id, out)).then(function (id) {
+        var c2 = syncCfg(); if (c2 && c2.pid === pid) { c2.last = Date.now(); c2.ok = true; syncSetCfg(c2); }
+        syncState.busy = false; syncState.confirm = null;
+        if (interactive) toast(t('syncDone'));
+        if (merged !== cur && !syncBlocked()) render(); else syncRefreshUi();
+        return true;
+      });
+    }).catch(function (e) {
+      syncState.busy = false;
+      var m = e && e.message;
+      if (m === 'confirm' || m === 'later' || m === 'gone') { syncRefreshUi(); return false; }
+      if (m === 'auth' && interactive) return syncRun(true, force);   // Token abgelaufen → einmal neu anmelden
+      syncState.err = syncMsg(e); syncRefreshUi();
+      if (interactive) toast(t(syncState.err));
+      return false;
+    });
+  }
+  /** Nach jedem Speichern: in 20 s abgleichen (sammelt viele Antworten zu einem Upload). */
+  function syncSoon() {
+    if (!syncMine() || !GD.hasToken()) return;
+    syncState.dirty = true; clearTimeout(syncState.timer);
+    syncState.timer = setTimeout(function () { syncRun(false); }, 20000);
+  }
+  function syncLink() {   // „Mit Google anmelden“ (Klick)
+    syncState.busy = true; syncState.err = ''; render();
+    GD.signIn(null, true).then(function () {
+      return GD.whoAmI().catch(function () { return {}; });
+    }).then(function (u) {
+      syncSetCfg({ pid: db.active, email: u.emailAddress || '', name: u.displayName || '', last: 0 });
+      syncState.busy = false;
+      return syncRun(false);
+    }).catch(function (e) { syncState.busy = false; syncState.err = syncMsg(e); render(); toast(t(syncState.err)); });
+  }
+  function syncUnlink(wipe) {
+    clearTimeout(syncState.timer);
+    var done = function () { GD.signOut(); syncSetCfg(null); syncState = { busy: false, err: '', confirm: null, timer: 0, dirty: false, deferred: false }; toast(t(wipe ? 'syncDeleted' : 'syncSignedOut')); render(); };
+    if (!wipe) { done(); return; }
+    var c = syncCfg();
+    (GD.hasToken() ? Promise.resolve() : GD.signIn(c && c.email)).then(function () { return GD.removeAll(); })
+      .then(done, function (e) { syncState.err = syncMsg(e); toast(t(syncState.err)); render(); });
+  }
+  function syncDateText(ms) {
+    if (!ms) return t('syncNever');
+    try { return t('syncLast', { d: new Date(ms).toLocaleString(uiLang() === 'de' ? 'de-DE' : 'tr-TR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) }); } catch (e) { return ''; }
+  }
+  function syncIconHtml() {
+    if (!syncMine()) return '<span id="sync-ico" hidden></span>';
+    var need = !GD.hasToken(), lab = t('syncIconTitle');
+    return '<button id="sync-ico" class="icon-btn sync-ico' + (syncState.busy ? ' busy' : '') + (syncState.err ? ' err' : (need ? ' need' : '')) + '" data-act="sync-now" title="' + esc(lab) + '" aria-label="' + esc(lab) + '">' +
+      (syncState.busy ? '⏳' : (syncState.err ? '⚠️' : '☁️')) + '</button>';
+  }
+  function syncCardHtml() {
+    if (!syncOn()) return '';
+    var c = syncCfg(), h = '<div class="card section" id="sync-card"><h2>☁️ ' + esc(t('syncTitle')) + '</h2>';
+    if (!c) {
+      return h + '<p class="muted small">' + esc(t('syncIntro')) + '</p><div class="btn-row"><button class="btn primary" data-act="sync-link"' + (syncState.busy ? ' disabled' : '') + '>' +
+        esc(t('syncSignIn')) + '</button></div><p class="muted small">' + esc(t('syncPrivacy')) + '</p></div>';
+    }
+    if (!db.profiles[c.pid]) { syncSetCfg(null); return syncCardHtml(); }
+    h += '<p>' + esc(t('syncLinked', { e: c.email || 'Google' })) + '</p>';
+    if (c.pid !== db.active) h += '<p class="muted small">' + esc(t('syncOtherProfile', { n: db.profiles[c.pid].name || '—' })) + '</p>';
+    else if (syncState.confirm && syncState.confirm.pid === c.pid) {
+      h += '<div class="save-banner info" role="status">' + esc(t('syncFound', { n: syncState.confirm.n, p: prof().name || '—' })) + '<div class="btn-row">' +
+        '<button class="btn primary" data-act="sync-confirm">' + esc(t('transferMerge')) + '</button><button class="btn" data-act="sync-cancel">' + esc(t('transferCancel')) + '</button></div></div>';
+    } else {
+      h += '<p class="muted small" aria-live="polite">' + esc(syncState.busy ? t('syncBusy') : (syncState.err ? t(syncState.err) : (GD.hasToken() ? syncDateText(c.last) : syncDateText(c.last) + ' ' + t('syncNeedTap')))) + '</p>' +
+        '<div class="btn-row"><button class="btn primary" data-act="sync-now"' + (syncState.busy ? ' disabled' : '') + '>' + esc(t('syncNow')) + '</button></div>';
+    }
+    return h + '<div class="btn-row"><button class="btn small" data-act="sync-out">' + esc(t('syncSignOut')) + '</button>' +
+      '<button class="btn small danger" data-act="sync-wipe">' + esc(t('syncDelete')) + '</button></div><p class="muted small">' + esc(t('syncPrivacy')) + '</p></div>';
+  }
+  if (GD) {
+    document.addEventListener('visibilitychange', function () {
+      if (!syncMine() || !GD.hasToken()) return;
+      var c = syncCfg();
+      if (document.visibilityState === 'hidden') { if (syncState.dirty) { clearTimeout(syncState.timer); syncRun(false); } }
+      else if (!c.last || Date.now() - c.last > 60000) syncRun(false);
+    });
+    window.addEventListener('hashchange', function () { if (syncState.deferred && !syncBlocked()) { syncState.deferred = false; syncRun(false); } });
+  }
+
   loadAudioManifest();
   render();
+  setTimeout(function () {   // Google-Sync: mit gültigem Token aus diesem Tab sofort, sonst Google-Skript vorladen (Tipp öffnet dann schneller)
+    if (!syncMine()) return;
+    if (GD.hasToken()) syncRun(false); else GD.preload();
+  }, 1500);
 })();

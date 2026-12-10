@@ -37,7 +37,8 @@ Lernplattform: **Deutsch für Türkischsprechende** (Kurs `de`, Erklärungen/Obe
 | `js/content/<kurs>-<niveau>-vocab.js` | Wortschatz eines Niveaus |
 | `js/content/<kurs>-<niveau>-dialogs.js` | Alltagsdialoge mit Verständnisfragen |
 | `js/core/` | reine Kernlogik ohne DOM: `time`, `srs` (Wiederholung), `daily` (Tagesziel/Streak), `storage` (Format, Migration, Import/Export), `vocab` (Wortabfragen) |
-| `js/app.js` | Oberfläche, Router, Player |
+| `js/app.js` | Oberfläche, Router, Player (inkl. Ablauf der Google-Synchronisierung) |
+| `js/gdrive.js` | optionale Google-Synchronisierung: Anmeldung + Drive-App-Ordner, `CLIENT_ID` (Einrichtung: `docs/google-sync-einrichten.md`) |
 | `css/style.css` | Design (hell/dunkel) |
 | `tools/` | Validator, Text-Extraktion & Audio-Erzeugung (Piper TTS) |
 | `audio/` | erzeugte MP3s – **nicht von Hand bearbeiten** |

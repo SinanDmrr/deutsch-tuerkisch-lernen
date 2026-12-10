@@ -379,6 +379,27 @@ test('storage: mergeProfile – Konflikte', () => {
   eq(storage.mergeProfile(cur, cur), cur, 'mit sich selbst = unverändert');
 });
 
+test('storage: Kurs-Reset (resets) – zurückgesetzter Stand kommt beim Zusammenführen nicht zurück', () => {
+  const R = time.fromDayNum(T).getTime() + 3600000;   // Reset heute 01:00
+  const old = { prog: { de: { a: { s: 'c', t: R - 5000 }, b: { s: 'c', t: R + 5000 } }, tr: { t1: { s: 'c', t: 1 } } },
+    srs: { de: { a: [3, T + 9, T - 3, 4, 0], b: [1, T + 1, T, 1, 0] }, tr: { t1: [1, T, T - 9, 1, 0] } },
+    skip: { de: { 'de-a1-01': { t: R - 10, by: 'user' } } }, place: { de: { t: R - 9, level: 'A2' }, tr: { t: 5, level: 'A1' } } };
+  const reset = { prog: { de: { b: { s: 'c', t: R + 5000 } }, tr: {} }, srs: { de: {}, tr: {} }, skip: { de: {} }, resets: { de: R } };
+  const m1 = storage.mergeProfile(reset, old), m2 = storage.mergeProfile(old, reset);
+  [m1, m2].forEach((m, i) => {
+    eq(m.prog.de, { b: { s: 'c', t: R + 5000 } }, 'prog vor dem Reset weg, danach bleibt #' + i);
+    eq(m.srs.de, { b: [1, T + 1, T, 1, 0] }, 'srs vor dem Reset-Tag weg #' + i);
+    eq(m.skip.de, {}, 'skip weg #' + i); ok(!m.place.de && m.place.tr, 'place de weg, tr bleibt #' + i);
+    eq(m.prog.tr, { t1: { s: 'c', t: 1 } }, 'anderer Kurs unberührt #' + i);
+    eq(m.resets, { de: R }, 'resets übernommen #' + i);
+  });
+  eq(storage.mergeProfile(m1, old), m1, 'erneutes Zusammenführen ändert nichts');
+  eq(storage.mergeProfile(m1, { prog: {}, resets: { de: R - 99 } }).resets, { de: R }, 'späterer Reset gewinnt');
+  const file = storage.exportData({ prog: { de: { a: { s: 'c', t: 1 } } }, resets: { de: 9e15, tr: 'x' } }, 'x', 0);
+  const r = storage.importData({ prog: { de: { a: { s: 'c', t: 5 } } } }, file, T, TODAY_KEY);
+  ok(r.ok && r.profile.resets.de <= (T + 1) * 86400000 && !('tr' in r.profile.resets), 'Reset in der Zukunft gekappt, Unsinn verworfen');
+});
+
 /* ================= storage: Export / Import ================= */
 test('storage: Export v2 → Import = gleicher Stand', () => {
   const src = storage.migrate(V2, T).data.profiles.k4l5m6;
