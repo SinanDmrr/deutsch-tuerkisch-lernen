@@ -50,6 +50,12 @@ muss das neu geprüft werden – notfalls mit selbst trainierten Stimmen auf rei
 - **Spracherkennung** (Übung „Sprechen“, nur nach Tippen aufs Mikrofon): Web Speech API des Browsers. Je nach Browser
   wird die Aufnahme an dessen Anbieter geschickt (z. B. Chrome → Google). Wir selbst empfangen und speichern nichts.
 
+- **Kamera** (nur auf der Seite „QR-Code scannen“, nur nach Tippen und Erlauben): Bilder werden nur im Browser ausgewertet,
+  nicht gespeichert und nicht gesendet. QR-Leser: eingebauter `BarcodeDetector` des Browsers, sonst **jsQR**
+  ([github.com/cozmo/jsQR](https://github.com/cozmo/jsQR), © Cosmo Wolfe, Jefff Nelson u. a., **Apache License 2.0**;
+  liegt unter `js/vendor/jsqr.js`, Lizenztext `js/vendor/jsqr-LICENSE.txt`; einzige Änderung: Kanji-Tabelle geleert).
+- **QR-Codes erzeugen**: eigene Umsetzung (`js/qr.js`).
+
 ## Hosting
 
 - **GitHub Pages / GitHub Actions** (GitHub, Inc.) – Hosting der Webseite und automatische Erzeugung der Aufnahmen.
@@ -67,5 +73,5 @@ Die Umsetzung ist eigen, die Ideen stammen von anderen – danke:
 
 ## Keine weiteren Fremdbestandteile
 
-Keine externen Schriftarten, keine CDNs, keine Analyse-/Tracking-Dienste, keine Werbung, keine Cookies.
+Außer jsQR (siehe oben) keine fremden Bibliotheken. Keine externen Schriftarten, keine CDNs, keine Analyse-/Tracking-Dienste, keine Werbung, keine Cookies.
 Schrift = Systemschrift des Geräts, Emojis = Systemschrift des Geräts, Icons, Flaggen und Maskottchen = selbst gezeichnet.

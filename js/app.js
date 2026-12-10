@@ -9,7 +9,7 @@
   var LEGACY_KEYS = ['kopru.v1'];    // frühere Schlüssel, werden einmalig übernommen
   var DT = window.DT;
   var SCHEMA = DT.storage.SCHEMA;    // Version des Speicherformats (Migrationen nur in js/core/storage.js)
-  var APP_VERSION = '2026-12-10.5';  // bei jedem Release erhöhen (auch in index.html ?v=…)
+  var APP_VERSION = '2026-12-10.6';  // bei jedem Release erhöhen (auch in index.html ?v=…)
   var LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
   var app = document.getElementById('app');
 
@@ -168,6 +168,23 @@
     transferEasy: ['Ganz einfach und ohne Anmeldung:', 'Çok kolay, üyelik gerekmez:'],
     transferNextPc: ['✔ Der Link ist kopiert. Füge ihn jetzt in WhatsApp oder in eine E-Mail an dich selbst ein (Strg + V) und schicke ihn ab. Dann auf dem Handy antippen – fertig.', '✔ Bağlantı kopyalandı. Şimdi WhatsApp’ta ya da kendine yazdığın bir e-postada yapıştır (Ctrl + V) ve gönder. Sonra telefonda dokun – bu kadar.'],
     transferNextPhone: ['Schicke den Link an dich selbst (z. B. WhatsApp-Chat mit dir) und tippe ihn auf dem anderen Gerät an – fertig.', 'Bağlantıyı kendine gönder (örneğin WhatsApp’ta kendinle olan sohbet) ve diğer cihazda ona dokun – bu kadar.'],
+    qrOrTitle: ['Oder per QR-Code – ganz ohne Internet', 'Ya da QR kodla – internet olmadan'],
+    qrOrText: ['Ein Gerät zeigt den Code, das andere scannt ihn mit der Kamera auf dieser Seite. Zum PC geht das nur, wenn er eine Kamera hat.', 'Bir cihaz kodu gösterir, diğeri bu sayfada kamerayla okur. Bilgisayara aktarmak için bilgisayarda kamera olmalı.'],
+    qrShowBtn: ['QR-Code zeigen', 'QR kodu göster'],
+    qrScanBtn: ['QR-Code scannen', 'QR kodu tara'],
+    qrBackBtn: ['Per QR-Code zurückschicken', 'QR kodla geri gönder'],
+    qrSendTitle: ['QR-Code für dein anderes Gerät', 'Diğer cihazın için QR kod'],
+    qrSend1: ['Öffne diese Seite auf dem anderen Gerät und tippe dort auf „📷 QR-Code scannen“.', 'Diğer cihazda bu siteyi aç ve orada “📷 QR kodu tara”ya dokun.'],
+    qrSend2: ['Halte die Kamera auf diesen Code, bis „Fertig“ erscheint. Wechseln die Codes, einfach weiter draufhalten.', '“Tamam” görünene kadar kamerayı bu koda tut. Kodlar değişiyorsa tutmaya devam et.'],
+    qrPart: ['Teil {i} von {n} – die Codes wechseln automatisch.', 'Parça {i} / {n} – kodlar kendiliğinden değişir.'],
+    qrSingle: ['Tipp: Diesen Code kann auch die normale Kamera-App des Handys lesen.', 'İpucu: Bu kodu telefonun normal kamera uygulaması da okuyabilir.'],
+    qrDone: ['Fertig', 'Tamam'],
+    qrScanTitle: ['QR-Code scannen', 'QR kodu tara'],
+    qrScanHow: ['Tippe auf dem anderen Gerät auf „🔳 QR-Code zeigen“ und halte diese Kamera darauf.', 'Diğer cihazda “🔳 QR kodu göster”e dokun ve bu kamerayı ona tut.'],
+    qrScanWait: ['Suche QR-Code … Erlaube den Kamerazugriff, falls gefragt.', 'QR kod aranıyor … Sorulursa kamera iznini ver.'],
+    qrScanGot: ['{i} von {n} Teilen gelesen – weiter draufhalten …', '{n} parçanın {i} tanesi okundu – tutmaya devam et …'],
+    qrScanDone: ['✔ Alles gelesen!', '✔ Hepsi okundu!'],
+    qrNoCamera: ['Die Kamera lässt sich hier nicht öffnen. Erlaube den Kamerazugriff in den Browser-Einstellungen oder nutze den Link.', 'Kamera burada açılamıyor. Tarayıcı ayarlarında kamera iznini ver ya da bağlantıyı kullan.'],
     transferHelp: ['Hilfe und weitere Wege', 'Yardım ve başka yollar'],
     dashTransfer: ['Am Handy und am PC lernen? Nimm deinen Fortschritt mit.', 'Hem telefonda hem bilgisayarda mı öğreniyorsun? İlerlemeni yanında götür.'],
     transferDoneTitle: ['✔ Fertig! Dein Fortschritt vom anderen Gerät ist jetzt auch hier.', '✔ Tamam! Diğer cihazdaki ilerlemen artık burada da var.'],
@@ -1216,6 +1233,9 @@
       '<div class="field"><label for="ob-name">Name / İsim <span class="muted">(optional / isteğe bağlı)</span></label>' +
       '<input id="ob-name" class="input" maxlength="30" autocomplete="nickname" value="' + esc(obName) + '"></div>' +
       '<button class="btn primary" data-act="ob-start">Los geht’s · Başlayalım →</button>' +
+      '<p style="margin-top:22px"><b>📲 Schon auf einem anderen Gerät gelernt? · Başka bir cihazda öğrenmeye başladın mı?</b><br>' +
+      '<span class="muted small">Hol dir deinen Fortschritt per QR-Code hierher. · İlerlemeni QR kodla buraya al.</span></p>' +
+      '<button class="btn big" data-act="ob-scan">📷 QR-Code scannen · QR kodu tara</button>' +
       '<p class="muted small" style="margin-top:18px">Dein Fortschritt bleibt in diesem Browser. · İlerlemen bu tarayıcıda saklanır.</p>' +
       '<p class="muted small"><a href="#/legal/de">Rechtliches & Datenschutz</a> · <a href="#/legal/tr">Yasal bilgiler ve gizlilik</a><br>© 2026 Sinan Demir</p>' +
       '</div></main>';
@@ -1336,6 +1356,7 @@
       probHtml +
       (s.answered ? '<div class="card section transfer-dash"><p><b>📱⇄💻 ' + esc(t('dashTransfer')) + '</b></p>' +
         '<div class="btn-row"><button class="btn primary big" data-act="transfer-make" data-out="transfer-out-dash">' + esc(t('transferMake')) + '</button>' +
+        '<a class="btn" href="#/qr">🔳 ' + esc(t('qrShowBtn')) + '</a><a class="btn" href="#/scan">📷 ' + esc(t('qrScanBtn')) + '</a>' +
         '<a class="btn" href="#/settings">' + esc(t('transferHelp')) + '</a></div><div id="transfer-out-dash" aria-live="polite"></div></div>' : '');
   }
 
@@ -2628,7 +2649,7 @@
    * Quelle der Angaben: eigene Recherche (Stand siehe LEGAL_DATE) + CREDITS.md im Repo.
    * Stimmen-Lizenzen kommen live aus audio/manifest.json (licenses), das die Audio-Erzeugung
    * bei jedem Durchlauf aus der offiziellen MODEL_CARD jeder Stimme liest. */
-  var LEGAL_DATE = '2026-11-18';
+  var LEGAL_DATE = '2026-12-10';
   var REPO = 'https://github.com/SinanDmrr/deutsch-tuerkisch-lernen';
   var VOICE_FALLBACK = {   // nur bis das erste manifest mit „licenses“ da ist
     'de_DE-kerstin-low': { license: 'CC0', dataset: 'https://github.com/rhasspy/dataset-voice-kerstin', card: 'https://huggingface.co/rhasspy/piper-voices/blob/v1.0.0/de/de_DE/kerstin/low/MODEL_CARD' },
@@ -2665,7 +2686,8 @@
       ['eSpeak NG', 'https://github.com/espeak-ng/espeak-ng', L('eSpeak-NG-Projekt', 'eSpeak NG projesi'), 'GPL-3.0', L('Aussprache-Regeln innerhalb von Piper – nur zum Erzeugen, nicht ausgeliefert.', 'Piper içindeki telaffuz kuralları – yalnızca üretim için, dağıtılmaz.')],
       [L('Piper-Stimmmodelle', 'Piper ses modelleri'), 'https://huggingface.co/rhasspy/piper-voices', 'Michael Hansen / Rhasspy', L('MIT + Lizenz des jeweiligen Datensatzes (unten)', 'MIT + ilgili veri setinin lisansı (aşağıda)'),
         L('Werden nur auf den GitHub-Servern geladen. Ausgeliefert werden nur die damit erzeugten Aufnahmen.', 'Yalnızca GitHub sunucularında yüklenir. Siteye sadece bunlarla üretilen kayıtlar konur.')],
-      ['FFmpeg', 'https://ffmpeg.org/legal.html', L('FFmpeg-Projekt', 'FFmpeg projesi'), 'LGPL-2.1+ / GPL', L('Wandelt auf den GitHub-Servern WAV in MP3 um – nicht ausgeliefert.', 'GitHub sunucularında WAV’ı MP3’e çevirir – dağıtılmaz.')]
+      ['FFmpeg', 'https://ffmpeg.org/legal.html', L('FFmpeg-Projekt', 'FFmpeg projesi'), 'LGPL-2.1+ / GPL', L('Wandelt auf den GitHub-Servern WAV in MP3 um – nicht ausgeliefert.', 'GitHub sunucularında WAV’ı MP3’e çevirir – dağıtılmaz.')],
+      ['jsQR', 'https://github.com/cozmo/jsQR', 'Cosmo Wolfe, Jefff Nelson u. a.', 'Apache-2.0', L('Liest QR-Codes aus dem Kamerabild („QR-Code scannen“), wenn der Browser das nicht selbst kann. Wird mit dieser Seite ausgeliefert (js/vendor, Lizenztext liegt bei; Kanji-Tabelle entfernt).', 'Tarayıcı kendisi yapamıyorsa kamera görüntüsündeki QR kodları okur (“QR kodu tara”). Bu siteyle birlikte dağıtılır (js/vendor, lisans metni ekli; Kanji tablosu çıkarıldı).')]
     ].map(function (r) {
       return '<tr><td><b>' + ext(r[1], r[0]) + '</b><div class="muted small">' + esc(r[2]) + '</div></td><td data-l="' + esc(L('Lizenz', 'Lisans')) + '"><span class="badge">' + esc(r[3]) + '</span></td><td data-l="' + esc(L('Nutzung', 'Kullanım')) + '">' + r[4] + '</td></tr>';
     }).join('');
@@ -2725,6 +2747,9 @@
         '<h3>' + esc(L('Sprachausgabe & Mikrofon', 'Sesli okuma ve mikrofon')) + '</h3><p>' +
           esc(L('Die Aufnahmen kommen als Dateien von derselben Seite. Fehlt eine Aufnahme, liest dein Gerät lokal mit seiner eigenen Stimme vor. Das Mikrofon wird nur benutzt, wenn du in der freiwilligen Übung „Sprechen“ darauf tippst und es erlaubst: Die Erkennung übernimmt dein Browser – je nach Browser wird die Aufnahme dafür an dessen Anbieter geschickt (z. B. Chrome an Google). Wir selbst empfangen und speichern keine Aufnahmen.',
             'Kayıtlar aynı siteden dosya olarak gelir. Bir kayıt eksikse cihazın kendi sesiyle, yerel olarak okur. Mikrofon yalnızca isteğe bağlı “Konuşma” alıştırmasında üzerine dokunup izin verirsen kullanılır: Tanıma işini tarayıcın yapar – tarayıcıya göre kayıt bunun için sağlayıcısına gönderilir (ör. Chrome’da Google’a). Biz hiçbir kayıt almıyor ve saklamıyoruz.')) + '</p>' +
+        '<h3>' + esc(L('Kamera (QR-Code scannen)', 'Kamera (QR kodu tarama)')) + '</h3><p>' +
+          esc(L('Die Kamera wird nur geöffnet, wenn du selbst auf „QR-Code scannen“ tippst und es erlaubst. Die Bilder werden nur in deinem Browser ausgewertet, um den Code zu lesen – sie werden weder gespeichert noch irgendwohin gesendet. Beim Verlassen der Seite schaltet sich die Kamera wieder aus.',
+            'Kamera yalnızca sen “QR kodu tara”ya dokunup izin verirsen açılır. Görüntüler sadece kodu okumak için tarayıcında işlenir – hiçbir yere kaydedilmez ya da gönderilmez. Sayfadan çıkınca kamera kapanır.')) + '</p>' +
         '<h3>' + esc(L('Was es hier nicht gibt', 'Burada olmayanlar')) + '</h3><p>' +
           esc(L('Keine Cookies, keine Analyse- oder Tracking-Dienste, keine Werbung, keine Anmeldung, keine externen Schriftarten oder Skripte von fremden Servern.',
             'Çerez yok, analiz ya da takip hizmeti yok, reklam yok, üyelik yok, başka sunuculardan yazı tipi ya da betik yüklenmiyor.')) + '</p>' +
@@ -2885,13 +2910,17 @@
       case 'practice': inner = viewPractice(); active = 'gaps'; break;
       case 'overview': inner = viewOverview(); break;
       case 'settings': inner = viewSettings(); break;
+      case 'qr': inner = viewQrSend(); active = 'settings'; break;
+      case 'scan': inner = viewQrScan(); active = 'settings'; break;
       case 'certificate': inner = viewCertificate(r.a); active = 'dashboard'; break;
       case 'placement': inner = viewPlacement(); active = 'lessons'; break;
       case 'legal': inner = viewLegal(r.a === 'de' || r.a === 'tr' ? r.a : uiLang()); active = ''; break;
       default: inner = viewDashboard(); active = 'dashboard';
     }
     if (['topic', 'write', 'words', 'review', 'daily', 'placement', 'certificate', 'legal'].indexOf(r.page) >= 0 && !(r.page === 'words' && !r.a)) inner = backButton(r) + inner;
+    qrStop();   // QR-Anzeige/Kamera nur auf ihren Seiten (wird unten neu gestartet)
     app.innerHTML = shell(active, inner);
+    if (r.page === 'qr') qrSendStart(); else if (r.page === 'scan') qrScanStart();
     afterRender();
     schedulePrefetch();   // ADR-15: nächstes Niveau im Leerlauf für offline vorhalten
   }
@@ -2976,6 +3005,7 @@
     var act = el.getAttribute('data-act');
     switch (act) {
       case 'ob-choose': obName = (document.getElementById('ob-name') || {}).value || ''; obChoice = el.getAttribute('data-c'); app.innerHTML = viewOnboarding(); break;
+      case 'ob-scan': createProfile((document.getElementById('ob-name') || {}).value || '', obChoice); location.hash = '#/scan'; render(); break;
       case 'ob-start': {
         var nm = (document.getElementById('ob-name') || {}).value || '';
         var want = /^#?\/?(legal(\/.*)?)?$/.test(location.hash) ? '#/dashboard' : location.hash;   // leere Adresse/Rechtliches → Start; sonst (z. B. Übertragungslink) dorthin
@@ -3386,6 +3416,8 @@
       '<div class="btn-row"><button class="btn primary big" data-act="transfer-make">' + esc(t('transferMake')) + '</button></div>' +
       '<div id="transfer-out" aria-live="polite"></div>' +
       '<ol class="guide-steps big-steps"><li>' + esc(t('transferSteps1')) + '</li><li>' + esc(t('transferSteps2')) + '</li></ol>' +
+      '<h3>' + esc(t('qrOrTitle')) + '</h3><p class="muted small">' + esc(t('qrOrText')) + '</p>' +
+      '<div class="btn-row"><a class="btn big" href="#/qr">🔳 ' + esc(t('qrShowBtn')) + '</a><a class="btn big" href="#/scan">📷 ' + esc(t('qrScanBtn')) + '</a></div>' +
       (DT.writes.size(prof()) ? '<p class="small">✍️ ' + esc(t('transferHasTexts')) + '</p>' : '') +
       '<details class="guide"><summary class="btn small">' + esc(t('transferHelp')) + '</summary><p class="muted small">' + esc(t('transferIntro')) + '</p>' +
         '<h3>' + esc(t('guideToPc')) + '</h3>' + steps('guidePc') + '<h3>' + esc(t('guideToPhone')) + '</h3>' + steps('guideLap') +
@@ -3433,10 +3465,13 @@
   function applyTransfer() {
     if (!pendingTransfer) return;
     if (pendingTransfer.pid !== db.active) { pendingTransfer = null; render(); return; }
-    var r = DT.storage.importData(prof(), pendingTransfer.data, today(), todayKey());
+    var data = pendingTransfer.data, r = DT.storage.importData(prof(), data, today(), todayKey());
     pendingTransfer = null;
     if (!r.ok) { toast(t(r.error === 'newer' ? 'importNewer' : 'importFail')); render(); return; }
     var c = countChanged(prof(), r.profile), other = otherChanged(prof(), r.profile);
+    // neues, leeres Profil (z. B. gerade erst auf diesem Gerät angelegt): Kurs vom anderen Gerät übernehmen
+    var incC = data && data.profile && data.profile.course;
+    if (countEntries(prof()) === 0 && K.courses[incC] && incC !== r.profile.course) { r.profile.course = incC; other = true; }
     transferDone = { pid: db.active, c: c };
     if (c > 0 || other) commitImport(r); else render();
   }
@@ -3446,7 +3481,133 @@
       '<p>' + esc(transferDone.c > 0 ? t('transferDoneNew', { c: transferDone.c }) : t('transferDoneSame')) + '</p>' +
       '<p class="muted small">' + esc(t('transferSendBack')) + '</p>' +
       '<div class="btn-row"><button class="btn primary" data-act="transfer-back">' + esc(t('transferBackBtn')) + '</button>' +
+      '<a class="btn" href="#/qr">🔳 ' + esc(t('qrBackBtn')) + '</a>' +
       '<button class="btn" data-act="transfer-done-close">OK</button></div><div id="transfer-out-back" aria-live="polite"></div></div>';
+  }
+
+  /* ---------- Übertragung per QR-Code und Kamera (ganz ohne Internet-Dienst) ----------
+   * Senden (#/qr): Übertragungscode (wie beim Link) in Teile zerlegen und als QR-Codes nacheinander zeigen.
+   *   Passt alles in EINEN Code, ist es der normale Übertragungslink → auch mit der Kamera-App des Handys lesbar.
+   *   Teile: „DTQ1:<Sitzung>:<Nr>:<Anzahl>:<Text>“. Läuft in Schleife, bis das andere Gerät alle Teile hat.
+   * Empfangen (#/scan): Kamera, jedes Bild prüfen (BarcodeDetector, sonst js/vendor/jsqr.js nachladen), Teile sammeln,
+   *   dann wie ein geöffneter Link übernehmen (receiveTransfer → bei einem Profil automatisch zusammenführen). */
+  var QR_CHUNK = 260, QR_MS = 400;
+  var qrRun = null;   // { timer, stream, loop, parts, sid, n }
+  function qrStop() {
+    if (!qrRun) return;
+    clearInterval(qrRun.timer); clearTimeout(qrRun.loop);
+    if (qrRun.stream) qrRun.stream.getTracks().forEach(function (tr) { try { tr.stop(); } catch (e) { /* egal */ } });
+    qrRun = null;
+  }
+  function viewQrSend() {
+    return '<h1>🔳 ' + esc(t('qrSendTitle')) + '</h1><div class="card section qr-card">' +
+      '<ol class="guide-steps big-steps"><li>' + esc(t('qrSend1')) + '</li><li>' + esc(t('qrSend2')) + '</li></ol>' +
+      '<div id="qr-box" class="qr-box" aria-live="off"><p class="muted">…</p></div>' +
+      '<p id="qr-info" class="muted small" aria-live="polite"></p>' +
+      '<div class="btn-row"><a class="btn primary big" href="#/settings">' + esc(t('qrDone')) + '</a></div></div>';
+  }
+  function qrSendStart() {
+    var box = document.getElementById('qr-box'); if (!box) return;
+    var run = qrRun = { timer: 0 };
+    DT.storage.packTransfer(prof(), APP_VERSION).then(function (code) {
+      if (qrRun !== run || !box.isConnected) return;
+      var link = transferBase() + '#/transfer/' + code, frames = [], info = document.getElementById('qr-info');
+      if (link.length <= QR_CHUNK + 40) frames = [link];   // ein Code: auch mit der normalen Kamera-App lesbar
+      else {
+        var sid = Math.random().toString(36).slice(2, 6), n = Math.ceil(code.length / QR_CHUNK);
+        for (var i = 0; i < n; i++) frames.push('DTQ1:' + sid + ':' + (i + 1) + ':' + n + ':' + code.slice(i * QR_CHUNK, (i + 1) * QR_CHUNK));
+      }
+      var svgs = frames.map(function (f) { return DT.qr.svg(f, { label: t('qrSendTitle') }); }), k = 0;
+      var show = function () {
+        if (qrRun !== run || !box.isConnected) { clearInterval(run.timer); return; }
+        box.innerHTML = svgs[k];
+        if (info) info.textContent = frames.length > 1 ? t('qrPart', { i: k + 1, n: frames.length }) : t('qrSingle');
+        k = (k + 1) % svgs.length;
+      };
+      show();
+      if (frames.length > 1) run.timer = setInterval(show, QR_MS);
+    }, function () { box.innerHTML = '<p>' + esc(t('importFail')) + '</p>'; });
+  }
+
+  function viewQrScan() {
+    return '<h1>📷 ' + esc(t('qrScanTitle')) + '</h1><div class="card section qr-card">' +
+      '<p class="big-steps">' + esc(t('qrScanHow')) + '</p>' +
+      '<div class="qr-video"><video id="qr-video" playsinline muted autoplay></video></div>' +
+      '<div class="bar" aria-hidden="true"><span class="fill" id="qr-bar" style="width:0%"></span></div>' +
+      '<p id="qr-status" class="next-step" role="status">' + esc(t('qrScanWait')) + '</p>' +
+      '<div class="btn-row"><a class="btn" href="#/settings">' + esc(t('transferCancel')) + '</a></div></div>';
+  }
+  function qrLoadJsQr() {
+    if (window.jsQR) return Promise.resolve();
+    return new Promise(function (res, rej) {
+      var s = document.createElement('script'); s.src = 'js/vendor/jsqr.js?v=' + APP_VERSION;
+      s.onload = function () { res(); }; s.onerror = rej; document.head.appendChild(s);
+    });
+  }
+  function qrScanStart() {
+    var video = document.getElementById('qr-video'), status = document.getElementById('qr-status'), bar = document.getElementById('qr-bar');
+    if (!video) return;
+    var run = qrRun = { parts: {}, sid: null, n: 0, loop: 0 };
+    var say = function (key, vars) { if (status) status.textContent = t(key, vars); };
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { say('qrNoCamera'); return; }
+    var detector = null;
+    var ready = (typeof window.BarcodeDetector === 'function' && BarcodeDetector.getSupportedFormats)
+      ? BarcodeDetector.getSupportedFormats().then(function (f) { if (f.indexOf('qr_code') >= 0) detector = new BarcodeDetector({ formats: ['qr_code'] }); else return qrLoadJsQr(); }, qrLoadJsQr)
+      : qrLoadJsQr();
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false }).then(function (stream) {
+      if (qrRun !== run) { stream.getTracks().forEach(function (tr) { tr.stop(); }); return; }
+      run.stream = stream; video.srcObject = stream;
+      var p = video.play(); if (p && p.catch) p.catch(function () { /* autoplay */ });
+      return ready.then(function () { tick(); });
+    }).catch(function () { if (qrRun === run) say('qrNoCamera'); });
+    var canvas = document.createElement('canvas'), ctx2 = canvas.getContext('2d', { willReadFrequently: true });
+    function handle(text) {
+      if (!text) return false;
+      var m = /^DTQ1:([a-z0-9]+):(\d+):(\d+):(.+)$/.exec(text);
+      if (!m) {
+        if (/#\/transfer\/dt[01]\./.test(text) || /^dt[01]\./.test(text)) { finish(text); return true; }
+        return false;
+      }
+      var sid = m[1], i = +m[2], n = +m[3];
+      if (!(n >= 1 && n <= 2000 && i >= 1 && i <= n)) return false;
+      if (run.sid !== sid) { run.sid = sid; run.parts = {}; run.n = n; }   // neue Sendung → von vorn
+      run.parts[i] = m[4];
+      var have = Object.keys(run.parts).length;
+      if (bar) bar.style.width = Math.round(have / n * 100) + '%';
+      say('qrScanGot', { i: have, n: n });
+      if (have === n) { var code = ''; for (var k = 1; k <= n; k++) code += run.parts[k]; finish(code); return true; }
+      return false;
+    }
+    function finish(code) {
+      if (qrRun !== run) return;
+      say('qrScanDone'); if (bar) bar.style.width = '100%';
+      qrStop();
+      location.hash = '#/settings';
+      receiveTransfer(code).then(function (found) {
+        if (!found) return;
+        if (Object.keys(db.profiles).length === 1) applyTransfer(); else render();
+        window.scrollTo(0, 0);
+      });
+    }
+    function tick() {
+      if (qrRun !== run || !video.isConnected) return;
+      var next = function () { if (qrRun === run) run.loop = setTimeout(tick, 80); };
+      if (video.readyState < 2 || !video.videoWidth) { next(); return; }
+      if (detector) {
+        detector.detect(video).then(function (codes) {
+          for (var c = 0; c < codes.length; c++) if (handle(codes[c].rawValue)) return;
+          next();
+        }, next);
+        return;
+      }
+      var sc = Math.min(1, 800 / Math.max(video.videoWidth, video.videoHeight));
+      canvas.width = Math.round(video.videoWidth * sc); canvas.height = Math.round(video.videoHeight * sc);
+      ctx2.drawImage(video, 0, 0, canvas.width, canvas.height);
+      var img = ctx2.getImageData(0, 0, canvas.width, canvas.height), r = null;
+      try { r = window.jsQR(img.data, canvas.width, canvas.height, { inversionAttempts: 'dontInvert' }); } catch (e) { r = null; }
+      if (r && handle(r.data)) return;
+      next();
+    }
   }
 
   loadAudioManifest();
