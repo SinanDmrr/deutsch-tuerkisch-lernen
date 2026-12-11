@@ -671,10 +671,16 @@ footer.foot { max-width: 1040px; margin: 0 auto; padding: 0 16px 40px; color: va
 @media (max-width: 480px) { .lv-tab { padding: 4px 6px; min-width: 48px; } }
 
 /* Als App nutzen & offline */
-.app-hint { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; align-items: center; background: var(--primary-soft); }
-.app-hint p { margin: 0; }
-.app-hint .btn-row { grid-column: 1 / -1; margin: 4px 0 0; }
-.app-hint-ico { font-size: 1.8rem; }
+.app-banner { position: relative; display: grid; grid-template-columns: auto 1fr; gap: 12px 14px; align-items: start; text-align: left;
+  background: var(--primary-soft); border: 2px solid var(--primary); }
+.app-banner-icon { width: 56px; height: 56px; border-radius: 14px; box-shadow: 0 2px 6px rgba(0,0,0,.15); }
+.app-banner-body b { font-size: 1.1rem; display: block; padding-right: 32px; }
+.app-banner-body p { margin: 4px 0 10px; }
+.app-banner-steps { grid-column: 1 / -1; }
+.app-banner-x { position: absolute; top: 6px; right: 6px; width: 40px; height: 40px; border: 0; border-radius: 50%; background: transparent;
+  color: var(--muted, inherit); font-size: 1.6rem; line-height: 1; cursor: pointer; }
+.app-banner-x:hover, .app-banner-x:focus-visible { background: var(--surface-2); }
+@media (max-width: 420px) { .app-banner .btn.big { width: 100%; } }
 .app-steps { padding-left: 1.4em; line-height: 1.6; }
 .app-steps li { margin: 6px 0; }
 .ok-text { color: var(--ok); }

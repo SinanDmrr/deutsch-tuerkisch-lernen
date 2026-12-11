@@ -9,7 +9,7 @@
   var LEGACY_KEYS = ['kopru.v1'];    // frühere Schlüssel, werden einmalig übernommen
   var DT = window.DT;
   var SCHEMA = DT.storage.SCHEMA;    // Version des Speicherformats (Migrationen nur in js/core/storage.js)
-  var APP_VERSION = '2026-12-10.14';  // bei jedem Release erhöhen (auch in index.html ?v=…)
+  var APP_VERSION = '2026-12-11.1';  // bei jedem Release erhöhen (auch in index.html ?v=…)
   var LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
   var app = document.getElementById('app');
 
@@ -272,8 +272,11 @@
     appCard: ['📲 App & offline', '📲 Uygulama ve çevrimdışı'],
     appCardText: ['Auf den Startbildschirm legen und auch ohne Internet lernen.', 'Ana ekrana ekle, internet olmadan da öğren.'],
     appOpen: ['So geht’s', 'Nasıl yapılır'],
-    appHint: ['Tipp: Leg die Seite als App auf deinen Startbildschirm – dann lernst du mit einem Fingertipp, auch ohne Internet.', 'İpucu: Sayfayı uygulama olarak ana ekranına ekle – tek dokunuşla, internet olmadan da öğrenirsin.'],
     appHide: ['Hinweis ausblenden', 'İpucunu gizle'],
+    appBannerTitle: ['Als App aufs Handy holen', 'Uygulamayı telefonuna yükle'],
+    appBannerTitlePc: ['Als App installieren', 'Uygulama olarak yükle'],
+    appBannerText: ['Mit einem Fingertipp vom Startbildschirm starten – auch ohne Internet. Kostenlos, ohne App-Store.', 'Ana ekrandan tek dokunuşla aç – internet olmadan da. Ücretsiz, uygulama mağazası gerekmez.'],
+    appBannerBtn: ['📲 App installieren', '📲 Uygulamayı yükle'],
     appInstallHead: ['Auf den Startbildschirm', 'Ana ekrana ekle'],
     appWhy: ['Dann startest du wie bei jeder anderen App mit einem Fingertipp – ohne Adresse eintippen. Es wird nichts aus einem App-Store geladen, und dein Lernstand bleibt erhalten, auch bei Updates.', 'Böylece diğer uygulamalar gibi tek dokunuşla açarsın – adres yazmana gerek kalmaz. Uygulama mağazasından bir şey indirilmez; öğrenme durumun güncellemelerde de korunur.'],
     appInstalled: ['✔ Du nutzt die App schon vom Startbildschirm – alles bereit.', '✔ Uygulamayı zaten ana ekrandan kullanıyorsun – her şey hazır.'],
@@ -1274,7 +1277,7 @@
     }).join('');
     return (storageBroken ? '<div class="save-banner" role="alert">⚠️ Der gespeicherte Lernstand war beschädigt und es gab keine Sicherung. Eine Kopie bleibt aufbewahrt (dt-corrupt). · Kayıtlı ilerleme bozulmuştu ve yedek yoktu. Bir kopyası saklanıyor (dt-corrupt). <button class="btn small" data-act="export-corrupt">⬇ Kopie herunterladen · Kopyayı indir</button></div>' : '') +
       '<main><div class="onboard">' + LOGO +
-      '<h1>Deutsch ⇄ Türkçe</h1><p class="muted">Willkommen! · Hoş geldin!</p>' +
+      '<h1>Deutsch ⇄ Türkçe</h1><p class="muted">Willkommen! · Hoş geldin!</p>' + obInstallBanner() +
       '<div class="course-cards">' + cards + '</div>' +
       '<div class="field"><label for="ob-name">Name / İsim <span class="muted">(optional / isteğe bağlı)</span></label>' +
       '<input id="ob-name" class="input" maxlength="30" autocomplete="nickname" value="' + esc(obName) + '"></div>' +
@@ -1389,7 +1392,7 @@
 
     return '<div class="hero"><div><h1>' + esc(t('hello')) + (p.name ? ', ' + esc(p.name) : '') + ' 👋</h1></div></div>' +
       '<div class="section">' + mascotCard() + '</div>' +
-      '<div class="section">' + cont + '</div>' + installHint() +
+      installHint() + '<div class="section">' + cont + '</div>' +
       '<div class="section">' + dailyCard(!!nt) + '</div>' +
 
       (!s.answered ? '' : '<div class="grid grid-3 section">' +
@@ -2920,14 +2923,15 @@
     if (/iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) return 'ios';
     return /android/i.test(ua) ? 'android' : 'pc';
   }
-  function onAppPage() { var pg = parseHash().page; return pg === 'app' || (pg === 'dashboard' && !player); }
+  function onAppPage() { if (!db.active) return true; var pg = parseHash().page; return pg === 'app' || (pg === 'dashboard' && !player); }
   window.addEventListener('beforeinstallprompt', function (e) {
     e.preventDefault(); installEvt = e;
-    if (db.active && onAppPage()) render();
+    if (onAppPage()) render();
   });
   window.addEventListener('appinstalled', function () {
-    installEvt = null; rawSet(INSTALL_HIDE, '1'); toast(t('appInstallDone'));
-    if (db.active && onAppPage()) render();
+    installEvt = null; rawSet(INSTALL_HIDE, '1');
+    if (db.active) toast(t('appInstallDone'));
+    if (onAppPage()) render();
   });
   function offlineUrls(cid) {
     var out = [];
@@ -2987,19 +2991,39 @@
     if (st.i > 0 && rawGet(OFFLINE_KEY) === '1' && navigator.onLine === false) return '<p class="muted">' + esc(t('appOfflinePart', { i: st.i, n: st.n })) + '</p>';
     return '';
   }
-  function installHint() {   // Startseite: kleiner Hinweis, bis er ausgeblendet oder die App installiert ist
-    if (isStandalone() || rawGet(INSTALL_HIDE) === '1' || !sumStats(allTopics()).answered) return '';
-    return '<div class="card section app-hint"><span class="app-hint-ico" aria-hidden="true">📲</span><p>' + esc(t('appHint')) + '</p>' +
-      '<div class="btn-row"><a class="btn primary small" href="#/app">' + esc(t('appOpen')) + ' →</a><button class="btn small" data-act="install-hide">' + esc(t('appHide')) + '</button></div></div>';
+  function installSteps(tx) {   // Schritte je Gerät; tx = Übersetzer (t oder fest für eine Sprache)
+    var kind = devKind(), k = kind === 'ios' ? ['appIos1', 'appIos2', 'appIos3'] : kind === 'android' ? ['appAnd1', 'appAnd2', 'appAnd3'] : ['appPc1', 'appPc2', 'appPc3'];
+    var tag = kind === 'pc' ? 'ul' : 'ol';
+    return '<' + tag + ' class="app-steps">' + k.map(function (x) { return '<li>' + esc(tx(x)) + '</li>'; }).join('') + '</' + tag + '>';
+  }
+  // Banner mit App-Symbol und Knopf: sichtbar, bis die App installiert ist oder der Hinweis ausgeblendet wurde
+  function installBanner(tx, act, open) {
+    if (isStandalone() || rawGet(INSTALL_HIDE) === '1') return '';
+    return '<div class="card section app-banner" role="region" aria-label="' + esc(tx('appBannerTitle')) + '">' +
+      '<button class="app-banner-x" data-act="install-hide" aria-label="' + esc(tx('appHide')) + '" title="' + esc(tx('appHide')) + '">×</button>' +
+      '<img class="app-banner-icon" src="icons/icon-192.png" alt="" width="56" height="56">' +
+      '<div class="app-banner-body"><b>' + esc(tx(devKind() === 'pc' ? 'appBannerTitlePc' : 'appBannerTitle')) + '</b><p>' + esc(tx('appBannerText')) + '</p>' +
+      '<button class="btn primary big" data-act="' + act + '">' + esc(tx('appBannerBtn')) + '</button></div>' +
+      (open ? '<div class="app-banner-steps">' + installSteps(tx) + (devKind() === 'ios' ? '<p class="note-box small">' + esc(tx('appIosNote')) + '</p>' : '') + '</div>' : '') + '</div>';
+  }
+  var obInstallOpen = false;
+  function installHint() { return installBanner(t, 'app-install-go', false); }
+  function obInstallBanner() {   // Willkommensseite: noch kein Profil → Sprache der gewählten Kurs-Erklärungen
+    var li = K.courses[obChoice] && K.courses[obChoice].ui === 'de' ? 0 : 1;
+    return installBanner(function (key) { return (T[key] || [key, key])[li]; }, 'ob-install', obInstallOpen);
+  }
+  function promptInstall() {   // true = Browser-Dialog wurde geöffnet
+    if (!installEvt) return false;
+    var ie = installEvt; installEvt = null;
+    try { ie.prompt(); ie.userChoice.then(function () { render(); }, function () { render(); }); } catch (e) { return false; }
+    return true;
   }
   function viewApp() {
     var kind = devKind(), steps, inst;
     if (isStandalone()) inst = '<p class="ok-text"><b>' + esc(t('appInstalled')) + '</b></p>';
     else {
       if (installEvt) steps = '<div class="btn-row"><button class="btn primary big" data-act="app-install">' + esc(t('appInstallBtn')) + '</button></div>';
-      else if (kind === 'ios') steps = '<ol class="app-steps"><li>' + esc(t('appIos1')) + '</li><li>' + esc(t('appIos2')) + '</li><li>' + esc(t('appIos3')) + '</li></ol>';
-      else if (kind === 'android') steps = '<ol class="app-steps"><li>' + esc(t('appAnd1')) + '</li><li>' + esc(t('appAnd2')) + '</li><li>' + esc(t('appAnd3')) + '</li></ol>';
-      else steps = '<ul class="app-steps"><li>' + esc(t('appPc1')) + '</li><li>' + esc(t('appPc2')) + '</li><li>' + esc(t('appPc3')) + '</li></ul>';
+      else steps = installSteps(t);
       inst = '<p>' + esc(t('appWhy')) + '</p>' + steps;
     }
     if (kind === 'ios') inst += '<p class="note-box small">' + esc(t('appIosNote')) + '</p>';
@@ -3227,7 +3251,9 @@
       }
       case 'cert-download': downloadCertificate(el.getAttribute('data-lv') || 'A1'); break;
       case 'install-hide': rawSet(INSTALL_HIDE, '1'); render(); break;
-      case 'app-install': if (installEvt) { var ie = installEvt; installEvt = null; try { ie.prompt(); ie.userChoice.then(function () { render(); }, function () { render(); }); } catch (e) { render(); } } break;
+      case 'app-install': if (!promptInstall()) render(); break;
+      case 'app-install-go': if (!promptInstall()) go('#/app'); break;
+      case 'ob-install': if (!promptInstall()) { obInstallOpen = !obInstallOpen; render(); } break;
       case 'offline-save': rawSet(OFFLINE_KEY, '1'); offlineSave(false); render(); break;
       case 'offline-off': try { localStorage.removeItem(OFFLINE_KEY); } catch (e) { /* egal */ } render(); break;
       case 'place-start': placeDrop(); startPlacement(null, el.getAttribute('data-s')); render(); break;
